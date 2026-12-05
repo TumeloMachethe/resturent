@@ -129,7 +129,7 @@ function lowBanner(){
 function initDraft(){
   const e=editing&&S.menu[editing]?S.menu[editing]:{};
   const u=e.uses?Object.entries(e.uses).map(([s,q])=>({s,q})):[];
-  draft={name:e.name||"",price:e.price==null?"":e.price,cat:e.cat||"",uses:u.length?u:[{s:"",q:1}]};
+  draft={name:e.name||"",price:e.price==null?"":e.price,cat:e.cat||"",grp:e.grp||"",size:e.size||"",uses:u.length?u:[{s:"",q:1}]};
 }
 function vMenu(){
   if(!draft)initDraft();
@@ -142,6 +142,8 @@ function vMenu(){
   <div><label for="mn">Name</label><input id="mn" value="${esc(draft.name)}"></div>
   <div><label for="mp">Price (R)</label><input id="mp" type="number" min="0" step="0.5" value="${esc(draft.price)}"></div>
   <div><label for="mc">Section</label><input id="mc" list="cl" value="${esc(draft.cat)}"><datalist id="cl">${cats.map(c=>`<option>${esc(c)}`).join("")}</datalist></div></div>
+  <div class="row"><div><label for="mg">Group (heading on the tile, e.g. Coke)</label><input id="mg" value="${esc(draft.grp)}"></div>
+  <div><label for="ms">Size (button on the tile, e.g. 400ml). Leave empty for a plain one-tap dish</label><input id="ms" value="${esc(draft.size)}"></div></div>
   <h3>Counts down these stock items</h3>${useRows}
   <p><button class="g" data-a="adduse">+ Add another stock item</button></p>
   <p><button class="b" id="msave">${editing?"Save changes":"Add item"}</button> ${editing?`<button class="g" id="mcancel">Cancel</button>`:""}</p></div>`;
@@ -248,6 +250,8 @@ document.addEventListener("input",e=>{
   if(t.id==="mn")draft.name=t.value;
   if(t.id==="mp")draft.price=t.value;
   if(t.id==="mc")draft.cat=t.value;
+  if(t.id==="mg")draft.grp=t.value;
+  if(t.id==="ms")draft.size=t.value;
   if(t.classList.contains("uq"))draft.uses[+t.dataset.i].q=t.value;
 });
 // ---------- ACTIONS ----------
@@ -256,10 +260,10 @@ document.addEventListener("click",async e=>{
   try{
   if(id==="mimport"){const o={};STARTER.forEach((d,i)=>{const{id:x,...r}=d;o[x]={...r,order:i,active:true}});await db.ref("menu").set(o);log("loaded the starting menu ("+STARTER.length+" items)");toast("Menu loaded ("+STARTER.length+" items)")}
   if(id==="msave"){
-    draft.name=$("mn").value;draft.price=$("mp").value;draft.cat=$("mc").value;
+    draft.name=$("mn").value;draft.price=$("mp").value;draft.cat=$("mc").value;draft.grp=$("mg").value;draft.size=$("ms").value;
     const name=draft.name.trim(),cat=draft.cat.trim();if(!name||!cat){toast("Give the item a name and a section.",true);return}
     const uses={};draft.uses.forEach(u=>{const q=parseFloat(u.q);if(u.s&&q>0)uses[u.s]=(uses[u.s]||0)+q});
-    const d={name,cat,price:parseFloat(draft.price)||0,uses:Object.keys(uses).length?uses:null},key=editing||"m"+Date.now().toString(36);
+    const d={name,cat,grp:draft.grp.trim()||null,size:draft.size.trim()||null,price:parseFloat(draft.price)||0,uses:Object.keys(uses).length?uses:null},key=editing||"m"+Date.now().toString(36);
     if(!editing){d.active=true;d.order=Math.max(0,...Object.values(S.menu).map(x=>x.order||0))+1}
     await db.ref("menu/"+key).update(d);log((editing?"changed ":"added ")+name+" at "+R(d.price));
     toast((editing?"Saved changes to ":"Added ")+name);editing=null;draft=null;draw()}
