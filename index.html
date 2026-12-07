@@ -249,6 +249,17 @@ body[data-view=display] .exitfs{display:block}
 .light .themebtn .sun{transform:none;opacity:1}
 .light .themebtn .moon{transform:rotate(90deg) scale(.3);opacity:0}
 @media(prefers-reduced-motion:reduce){#order,#kitchen,#order *,#kitchen *,.themebtn .sun,.themebtn .moon{transition:none!important}}
+
+.msearch{width:100%;padding:12px 14px;margin:0 0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.catnote{margin:-6px 0 12px;color:var(--mute);font-size:15px}
+.dish small{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:4px;line-height:1.25}
+.dish .pick{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-top:4px}
+.dish .tag{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+.optbox label{display:block;margin:12px 0 4px;font-weight:700}
+.optbox select{width:100%;padding:14px 10px;font:inherit;font-size:18px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.optbox select:focus{outline:2px solid var(--amber)}
+.optbox .optprice{font-size:22px;font-weight:700;margin:14px 0 8px}
+.optbox .big:disabled{background:#a9b5ae}
 </style>
 </head>
 <body>
@@ -267,6 +278,7 @@ body[data-view=display] .exitfs{display:block}
   <div class="now" id="now"></div>
   <div class="order-layout">
     <div>
+      <input class="msearch" id="msearch" type="search" placeholder="Find a dish (kota, wrap, latte…)" autocomplete="off">
       <div class="cats" id="cats"></div>
       <div id="menu"></div>
     </div>
@@ -349,76 +361,109 @@ body[data-view=display] .exitfs{display:block}
 <script>
 // ====== EDIT YOUR MENU HERE (price in Rands) ======
 const MENU = [
-  // grp = the heading on the tile, size = the button on it (leave both out for a plain one-tap dish)
-  {id:"chi0", cat:"Chips", grp:"Chips", size:"Small", name:"Small Chips", price:20},
-  {id:"chi1", cat:"Chips", grp:"Chips", size:"Medium", name:"Medium Chips", price:25},
-  {id:"chi2", cat:"Chips", grp:"Chips", size:"Large", name:"Large Chips", price:30},
-  {id:"chi3", cat:"Chips", name:"Loaded Fries", price:40},
-  {id:"sav0", cat:"Savoury", name:"Russian", price:15},
-  {id:"sav1", cat:"Savoury", name:"Russian & Chips", price:25},
-  {id:"sav2", cat:"Savoury", name:"Fish & Chips", price:50},
-  {id:"sav3", cat:"Savoury", name:"Wings & Chips", price:50},
-  {id:"sav4", cat:"Savoury", name:"Kota", price:50},
-  {id:"bur0", cat:"Burgers", name:"Special Pink Sauce Burger", price:45},
-  {id:"bur1", cat:"Burgers", name:"Bacon & Cheese Burger", price:45},
-  {id:"bur2", cat:"Burgers", name:"Jalapeño Burger", price:45},
-  {id:"sch0", cat:"Schnitzel", name:"Schnitzel & Chips", price:45},
-  {id:"cro0", cat:"Croissants", name:"Cheese & Ham", price:30},
-  {id:"cro1", cat:"Croissants", name:"Bacon, Feta & Avo", price:35},
-  {id:"cro2", cat:"Croissants", name:"Cheese & Egg", price:30},
-  {id:"toa0", cat:"Toasties", name:"Chicken Mayo", price:25, bread:true},
-  {id:"toa1", cat:"Toasties", name:"Cheese & Tomato", price:25, bread:true},
-  {id:"toa2", cat:"Toasties", name:"Cheesy Toastie", price:20, bread:true},
-  {id:"toa3", cat:"Toasties", name:"Bacon & Cheese", price:30, bread:true},
-  {id:"toa4", cat:"Toasties", name:"Vegan Toastie", price:30, bread:true},
-  {id:"mag0", cat:"Magwinya", grp:"Magwinya (each)", name:"Magwinya (each)", price:2},
-  {id:"dri0", cat:"Drinks", grp:"Coke", size:"330ml", name:"Drink: Coke 330ml", price:15},
-  {id:"dri1", cat:"Drinks", grp:"Coke", size:"500ml", name:"Drink: Coke 500ml", price:20},
-  {id:"dri2", cat:"Drinks", grp:"Coke", size:"1 litre", name:"Drink: Coke 1L", price:28},
-  {id:"dri3", cat:"Drinks", grp:"Coke", size:"2 litre", name:"Drink: Coke 2L", price:38},
-  {id:"dri4", cat:"Drinks", grp:"Fanta Orange", size:"330ml", name:"Drink: Fanta Orange 330ml", price:15},
-  {id:"dri5", cat:"Drinks", grp:"Fanta Orange", size:"500ml", name:"Drink: Fanta Orange 500ml", price:20},
-  {id:"dri6", cat:"Drinks", grp:"Fanta Orange", size:"1 litre", name:"Drink: Fanta Orange 1L", price:28},
-  {id:"dri7", cat:"Drinks", grp:"Fanta Orange", size:"2 litre", name:"Drink: Fanta Orange 2L", price:38},
-  {id:"dri8", cat:"Drinks", grp:"Sprite", size:"330ml", name:"Drink: Sprite 330ml", price:15},
-  {id:"dri9", cat:"Drinks", grp:"Sprite", size:"500ml", name:"Drink: Sprite 500ml", price:20},
-  {id:"dri10", cat:"Drinks", grp:"Sprite", size:"1 litre", name:"Drink: Sprite 1L", price:28},
-  {id:"dri11", cat:"Drinks", grp:"Sprite", size:"2 litre", name:"Drink: Sprite 2L", price:38},
-  {id:"dri12", cat:"Drinks", grp:"Water", name:"Drink: Water", price:10},
-  {id:"smo0", cat:"Smoothies", grp:"Strawberry smoothie", size:"350ml", name:"Smoothie: Strawberry smoothie 350ml", price:45},
-  {id:"smo1", cat:"Smoothies", grp:"Strawberry smoothie", size:"500ml", name:"Smoothie: Strawberry smoothie 500ml", price:55},
-  {id:"smo2", cat:"Smoothies", grp:"Peanut butter & banana", size:"350ml", name:"Smoothie: Peanut butter & banana 350ml", price:50},
-  {id:"smo3", cat:"Smoothies", grp:"Peanut butter & banana", size:"500ml", name:"Smoothie: Peanut butter & banana 500ml", price:60},
-  {id:"smo4", cat:"Smoothies", grp:"Blueberry smoothie", size:"350ml", name:"Smoothie: Blueberry smoothie 350ml", price:55},
-  {id:"smo5", cat:"Smoothies", grp:"Blueberry smoothie", size:"500ml", name:"Smoothie: Blueberry smoothie 500ml", price:65},
-  {id:"smo6", cat:"Smoothies", grp:"Strawberry & banana", size:"350ml", name:"Smoothie: Strawberry & banana 350ml", price:45},
-  {id:"smo7", cat:"Smoothies", grp:"Strawberry & banana", size:"500ml", name:"Smoothie: Strawberry & banana 500ml", price:55},
-  {id:"smo8", cat:"Smoothies", grp:"Mixed berry smoothie", size:"350ml", name:"Smoothie: Mixed berry smoothie 350ml", price:55},
-  {id:"smo9", cat:"Smoothies", grp:"Mixed berry smoothie", size:"500ml", name:"Smoothie: Mixed berry smoothie 500ml", price:65},
-  {id:"smo10", cat:"Smoothies", grp:"Mango & apple smoothie", size:"350ml", name:"Smoothie: Mango & apple smoothie 350ml", price:45},
-  {id:"smo11", cat:"Smoothies", grp:"Mango & apple smoothie", size:"500ml", name:"Smoothie: Mango & apple smoothie 500ml", price:55},
-  {id:"smo12", cat:"Smoothies", grp:"Coconut butter smoothie", size:"350ml", name:"Smoothie: Coconut butter smoothie 350ml", price:50},
-  {id:"smo13", cat:"Smoothies", grp:"Coconut butter smoothie", size:"500ml", name:"Smoothie: Coconut butter smoothie 500ml", price:55},
-  {id:"mil0", cat:"Milkshakes", grp:"Blueberry", size:"350ml", name:"Milkshake: Blueberry 350ml", price:40},
-  {id:"mil1", cat:"Milkshakes", grp:"Blueberry", size:"500ml", name:"Milkshake: Blueberry 500ml", price:50},
-  {id:"mil2", cat:"Milkshakes", grp:"Strawberry", size:"350ml", name:"Milkshake: Strawberry 350ml", price:40},
-  {id:"mil3", cat:"Milkshakes", grp:"Strawberry", size:"500ml", name:"Milkshake: Strawberry 500ml", price:50},
-  {id:"mil4", cat:"Milkshakes", grp:"Lime", size:"350ml", name:"Milkshake: Lime 350ml", price:40},
-  {id:"mil5", cat:"Milkshakes", grp:"Lime", size:"500ml", name:"Milkshake: Lime 500ml", price:50},
-  {id:"mil6", cat:"Milkshakes", grp:"Chocolate", size:"350ml", name:"Milkshake: Chocolate 350ml", price:40},
-  {id:"mil7", cat:"Milkshakes", grp:"Chocolate", size:"500ml", name:"Milkshake: Chocolate 500ml", price:50},
-  {id:"mil8", cat:"Milkshakes", grp:"Bubblegum", size:"350ml", name:"Milkshake: Bubblegum 350ml", price:40},
-  {id:"mil9", cat:"Milkshakes", grp:"Bubblegum", size:"500ml", name:"Milkshake: Bubblegum 500ml", price:50},
-  {id:"coo0", cat:"Coolers", grp:"Lemonade & mint", size:"350ml", name:"Cooler: Lemonade & mint 350ml", price:35},
-  {id:"coo1", cat:"Coolers", grp:"Lemonade & mint", size:"500ml", name:"Cooler: Lemonade & mint 500ml", price:45},
-  {id:"coo2", cat:"Coolers", grp:"Granadilla", size:"350ml", name:"Cooler: Granadilla 350ml", price:35},
-  {id:"coo3", cat:"Coolers", grp:"Granadilla", size:"500ml", name:"Cooler: Granadilla 500ml", price:45},
-  {id:"coo4", cat:"Coolers", grp:"Raspberry", size:"350ml", name:"Cooler: Raspberry 350ml", price:35},
-  {id:"coo5", cat:"Coolers", grp:"Raspberry", size:"500ml", name:"Cooler: Raspberry 500ml", price:45},
-  {id:"coo6", cat:"Coolers", grp:"Strawberry", size:"350ml", name:"Cooler: Strawberry 350ml", price:35},
-  {id:"coo7", cat:"Coolers", grp:"Strawberry", size:"500ml", name:"Cooler: Strawberry 500ml", price:45},
-  {id:"coo8", cat:"Coolers", grp:"Passion fruit", size:"350ml", name:"Cooler: Passion fruit 350ml", price:35},
-  {id:"coo9", cat:"Coolers", grp:"Passion fruit", size:"500ml", name:"Cooler: Passion fruit 500ml", price:45},
+  // cat = the tab, grp = heading on a tile, size = a button on that tile (leave both out for a plain one-tap dish)
+  // opts = pop-up dropdowns: [{label:"Sauce", choices:[{n:"Mushroom sauce"}, {n:"Cheese sauce", x:5}]}]  (x = extra rand, leave out for none)
+  // desc = small line of text on the tile
+  {"id": "chi0", "cat": "Chips", "grp": "Chips", "size": "Small", "name": "Small Chips", "price": 20},
+  {"id": "chi1", "cat": "Chips", "grp": "Chips", "size": "Medium", "name": "Medium Chips", "price": 25},
+  {"id": "chi2", "cat": "Chips", "grp": "Chips", "size": "Large", "name": "Large Chips", "price": 30},
+  {"id": "chi3", "cat": "Chips", "name": "Loaded Fries", "price": 40},
+  {"id": "sav0", "cat": "Savoury", "name": "Russian", "price": 15},
+  {"id": "sav1", "cat": "Savoury", "name": "Russian & Chips", "price": 30},
+  {"id": "sav3", "cat": "Savoury", "name": "Wings & Chips", "price": 55, "opts": [{"label": "Flavour", "choices": [{"n": "Spicy"}, {"n": "Barbecue"}]}]},
+  {"id": "kot0", "cat": "Kotas", "name": "Skhokho", "price": 30},
+  {"id": "kot1", "cat": "Kotas", "name": "Mshana", "price": 35},
+  {"id": "kot2", "cat": "Kotas", "name": "Nazo", "price": 40},
+  {"id": "kot3", "cat": "Kotas", "name": "Luwin", "price": 45},
+  {"id": "kot4", "cat": "Kotas", "name": "Big G", "price": 50},
+  {"id": "kot5", "cat": "Kotas", "name": "Mega G", "price": 65},
+  {"id": "bur1", "cat": "Burgers", "name": "Bacon & Cheese Burger", "price": 45, "opts": [{"label": "How would you like it?", "choices": [{"n": "Burger only", "x": 0}, {"n": "With chips", "x": 15}]}]},
+  {"id": "bur2", "cat": "Burgers", "name": "Jalapeño Burger", "price": 45, "opts": [{"label": "How would you like it?", "choices": [{"n": "Burger only", "x": 0}, {"n": "With chips", "x": 15}]}]},
+  {"id": "sch0", "cat": "Schnitzel", "name": "Schnitzel & Chips", "price": 55, "opts": [{"label": "Sauce", "choices": [{"n": "Mushroom sauce"}, {"n": "Cheese sauce"}]}, {"label": "Bacon bits", "choices": [{"n": "No bacon bits", "x": 0}, {"n": "Add bacon bits", "x": 0}]}]},
+  {"id": "wra0", "cat": "Wraps", "name": "Chicken Strip Wrap", "price": 35, "opts": [{"label": "How would you like it?", "choices": [{"n": "Wrap only", "x": 0}, {"n": "With chips", "x": 15}]}]},
+  {"id": "wra1", "cat": "Wraps", "name": "Bacon & Feta Wrap", "price": 45, "opts": [{"label": "How would you like it?", "choices": [{"n": "Wrap only", "x": 0}, {"n": "With chips", "x": 15}]}]},
+  {"id": "sal0", "cat": "Salads", "name": "Regular Chicken Salad", "price": 45, "desc": "Grilled chicken, lettuce, tomato, cucumber, carrot, olives"},
+  {"id": "sal1", "cat": "Salads", "name": "Large Chicken Salad", "price": 60, "desc": "Extra chicken, lettuce, tomato, cucumber, carrot, olives"},
+  {"id": "sal2", "cat": "Salads", "name": "Loaded Chicken Salad", "price": 70, "desc": "Grilled chicken, avocado, feta, olives, fresh vegetables"},
+  {"id": "sal3", "cat": "Salads", "name": "Greek Salad", "price": 45},
+  {"id": "cro0", "cat": "Croissants", "name": "Cheese, Ham & Tomato", "price": 35},
+  {"id": "cro1", "cat": "Croissants", "name": "Bacon, Feta & Avo", "price": 40},
+  {"id": "cro2", "cat": "Croissants", "name": "Cheese & Egg", "price": 30},
+  {"id": "toa0", "cat": "Toasties", "name": "Chicken Mayo", "price": 30, "opts": [{"label": "Bread", "choices": [{"n": "Brown"}, {"n": "White"}]}]},
+  {"id": "toa1", "cat": "Toasties", "name": "Cheese & Tomato", "price": 25, "opts": [{"label": "Bread", "choices": [{"n": "Brown"}, {"n": "White"}]}]},
+  {"id": "toa2", "cat": "Toasties", "name": "Cheesy Toastie", "price": 20, "opts": [{"label": "Bread", "choices": [{"n": "Brown"}, {"n": "White"}]}]},
+  {"id": "toa3", "cat": "Toasties", "name": "Bacon & Cheese", "price": 30, "opts": [{"label": "Bread", "choices": [{"n": "Brown"}, {"n": "White"}]}]},
+  {"id": "toa4", "cat": "Toasties", "name": "Vegan Toastie", "price": 30, "opts": [{"label": "Bread", "choices": [{"n": "Brown"}, {"n": "White"}]}]},
+  {"id": "mag0", "cat": "Magwinya", "grp": "Magwinya (each)", "name": "Magwinya (each)", "price": 2},
+  {"id": "dri0", "cat": "Drinks", "grp": "Coke", "size": "400ml", "name": "Drink: Coke 400ml", "price": 10},
+  {"id": "dri1", "cat": "Drinks", "grp": "Coke", "size": "500ml", "name": "Drink: Coke 500ml", "price": 15},
+  {"id": "dri2", "cat": "Drinks", "grp": "Coke", "size": "1 litre", "name": "Drink: Coke 1L", "price": 20},
+  {"id": "dri3", "cat": "Drinks", "grp": "Coke", "size": "1.5 litre", "name": "Drink: Coke 1.5L", "price": 25},
+  {"id": "dri13", "cat": "Drinks", "grp": "Coke", "size": "2.25 litre", "name": "Drink: Coke 2.25L", "price": 30},
+  {"id": "dri4", "cat": "Drinks", "grp": "Fanta Orange", "size": "440ml", "name": "Drink: Fanta Orange 440ml", "price": 15},
+  {"id": "dri5", "cat": "Drinks", "grp": "Fanta Orange", "size": "500ml", "name": "Drink: Fanta Orange 500ml", "price": 15},
+  {"id": "dri14", "cat": "Drinks", "name": "Drink: Cappy 500ml", "price": 15},
+  {"id": "dri15", "cat": "Drinks", "name": "Drink: Predator", "price": 16},
+  {"id": "dri16", "cat": "Drinks", "name": "Drink: Stoney 500ml", "price": 15},
+  {"id": "dri17", "cat": "Drinks", "name": "Drink: Monster 500ml", "price": 20},
+  {"id": "dri12", "cat": "Drinks", "grp": "Water", "name": "Drink: Water", "price": 10},
+  {"id": "hot1", "cat": "Hot Drinks", "grp": "Espresso", "size": "Single", "name": "Coffee: Espresso Single", "price": 15},
+  {"id": "hot2", "cat": "Hot Drinks", "grp": "Espresso", "size": "Double", "name": "Coffee: Espresso Double", "price": 20},
+  {"id": "hot3", "cat": "Hot Drinks", "grp": "Americano", "size": "Small", "name": "Coffee: Americano Small", "price": 22},
+  {"id": "hot4", "cat": "Hot Drinks", "grp": "Americano", "size": "Medium", "name": "Coffee: Americano Medium", "price": 28},
+  {"id": "hot5", "cat": "Hot Drinks", "grp": "Americano", "size": "Large", "name": "Coffee: Americano Large", "price": 32},
+  {"id": "hot6", "cat": "Hot Drinks", "grp": "Cappuccino", "size": "Small", "name": "Coffee: Cappuccino Small", "price": 25},
+  {"id": "hot7", "cat": "Hot Drinks", "grp": "Cappuccino", "size": "Medium", "name": "Coffee: Cappuccino Medium", "price": 32},
+  {"id": "hot8", "cat": "Hot Drinks", "grp": "Cappuccino", "size": "Large", "name": "Coffee: Cappuccino Large", "price": 40},
+  {"id": "hot9", "cat": "Hot Drinks", "grp": "Latte", "size": "Medium", "name": "Coffee: Latte Medium", "price": 32},
+  {"id": "hot10", "cat": "Hot Drinks", "grp": "Latte", "size": "Large", "name": "Coffee: Latte Large", "price": 40},
+  {"id": "hot11", "cat": "Hot Drinks", "grp": "Flavoured Latte", "size": "Medium", "name": "Coffee: Flavoured Latte Medium", "price": 35, "opts": [{"label": "Flavour", "choices": [{"n": "Vanilla"}, {"n": "Caramel"}]}]},
+  {"id": "hot12", "cat": "Hot Drinks", "grp": "Flavoured Latte", "size": "Large", "name": "Coffee: Flavoured Latte Large", "price": 42, "opts": [{"label": "Flavour", "choices": [{"n": "Vanilla"}, {"n": "Caramel"}]}]},
+  {"id": "hot13", "cat": "Hot Drinks", "grp": "Dirty Chai", "size": "Medium", "name": "Coffee: Dirty Chai Medium", "price": 40},
+  {"id": "hot14", "cat": "Hot Drinks", "grp": "Dirty Chai", "size": "Large", "name": "Coffee: Dirty Chai Large", "price": 45},
+  {"id": "hot15", "cat": "Hot Drinks", "name": "Coffee: Flat White", "price": 30},
+  {"id": "hot16", "cat": "Hot Drinks", "name": "Coffee: Cortado", "price": 30},
+  {"id": "hot17", "cat": "Hot Drinks", "name": "Coffee: Macchiato", "price": 30},
+  {"id": "ice1", "cat": "Iced Coffee", "grp": "Americano", "size": "Medium", "name": "Iced Coffee: Americano Medium", "price": 28},
+  {"id": "ice2", "cat": "Iced Coffee", "grp": "Americano", "size": "Large", "name": "Iced Coffee: Americano Large", "price": 32},
+  {"id": "ice3", "cat": "Iced Coffee", "grp": "Latte", "size": "Medium", "name": "Iced Coffee: Latte Medium", "price": 32},
+  {"id": "ice4", "cat": "Iced Coffee", "grp": "Latte", "size": "Large", "name": "Iced Coffee: Latte Large", "price": 40},
+  {"id": "ice5", "cat": "Iced Coffee", "grp": "Flavoured Latte", "size": "Medium", "name": "Iced Coffee: Flavoured Latte Medium", "price": 35, "opts": [{"label": "Flavour", "choices": [{"n": "Vanilla"}, {"n": "Caramel"}]}]},
+  {"id": "ice6", "cat": "Iced Coffee", "grp": "Flavoured Latte", "size": "Large", "name": "Iced Coffee: Flavoured Latte Large", "price": 42, "opts": [{"label": "Flavour", "choices": [{"n": "Vanilla"}, {"n": "Caramel"}]}]},
+  {"id": "smo0", "cat": "Smoothies", "grp": "Strawberry smoothie", "size": "350ml", "name": "Smoothie: Strawberry smoothie 350ml", "price": 45},
+  {"id": "smo1", "cat": "Smoothies", "grp": "Strawberry smoothie", "size": "500ml", "name": "Smoothie: Strawberry smoothie 500ml", "price": 55},
+  {"id": "smo2", "cat": "Smoothies", "grp": "Peanut butter & banana", "size": "350ml", "name": "Smoothie: Peanut butter & banana 350ml", "price": 50},
+  {"id": "smo3", "cat": "Smoothies", "grp": "Peanut butter & banana", "size": "500ml", "name": "Smoothie: Peanut butter & banana 500ml", "price": 60},
+  {"id": "smo4", "cat": "Smoothies", "grp": "Blueberry smoothie", "size": "350ml", "name": "Smoothie: Blueberry smoothie 350ml", "price": 55},
+  {"id": "smo5", "cat": "Smoothies", "grp": "Blueberry smoothie", "size": "500ml", "name": "Smoothie: Blueberry smoothie 500ml", "price": 65},
+  {"id": "smo6", "cat": "Smoothies", "grp": "Strawberry & banana", "size": "350ml", "name": "Smoothie: Strawberry & banana 350ml", "price": 45},
+  {"id": "smo7", "cat": "Smoothies", "grp": "Strawberry & banana", "size": "500ml", "name": "Smoothie: Strawberry & banana 500ml", "price": 55},
+  {"id": "smo8", "cat": "Smoothies", "grp": "Mixed berry smoothie", "size": "350ml", "name": "Smoothie: Mixed berry smoothie 350ml", "price": 55},
+  {"id": "smo9", "cat": "Smoothies", "grp": "Mixed berry smoothie", "size": "500ml", "name": "Smoothie: Mixed berry smoothie 500ml", "price": 65},
+  {"id": "smo10", "cat": "Smoothies", "grp": "Mango & apple smoothie", "size": "350ml", "name": "Smoothie: Mango & apple smoothie 350ml", "price": 45},
+  {"id": "smo11", "cat": "Smoothies", "grp": "Mango & apple smoothie", "size": "500ml", "name": "Smoothie: Mango & apple smoothie 500ml", "price": 55},
+  {"id": "smo12", "cat": "Smoothies", "grp": "Coconut butter smoothie", "size": "350ml", "name": "Smoothie: Coconut butter smoothie 350ml", "price": 50},
+  {"id": "smo13", "cat": "Smoothies", "grp": "Coconut butter smoothie", "size": "500ml", "name": "Smoothie: Coconut butter smoothie 500ml", "price": 55},
+  {"id": "mil0", "cat": "Milkshakes", "grp": "Blueberry", "size": "350ml", "name": "Milkshake: Blueberry 350ml", "price": 40},
+  {"id": "mil1", "cat": "Milkshakes", "grp": "Blueberry", "size": "500ml", "name": "Milkshake: Blueberry 500ml", "price": 50},
+  {"id": "mil2", "cat": "Milkshakes", "grp": "Strawberry", "size": "350ml", "name": "Milkshake: Strawberry 350ml", "price": 40},
+  {"id": "mil3", "cat": "Milkshakes", "grp": "Strawberry", "size": "500ml", "name": "Milkshake: Strawberry 500ml", "price": 50},
+  {"id": "mil4", "cat": "Milkshakes", "grp": "Lime", "size": "350ml", "name": "Milkshake: Lime 350ml", "price": 40},
+  {"id": "mil5", "cat": "Milkshakes", "grp": "Lime", "size": "500ml", "name": "Milkshake: Lime 500ml", "price": 50},
+  {"id": "mil6", "cat": "Milkshakes", "grp": "Chocolate", "size": "350ml", "name": "Milkshake: Chocolate 350ml", "price": 40},
+  {"id": "mil7", "cat": "Milkshakes", "grp": "Chocolate", "size": "500ml", "name": "Milkshake: Chocolate 500ml", "price": 50},
+  {"id": "mil8", "cat": "Milkshakes", "grp": "Bubblegum", "size": "350ml", "name": "Milkshake: Bubblegum 350ml", "price": 40},
+  {"id": "mil9", "cat": "Milkshakes", "grp": "Bubblegum", "size": "500ml", "name": "Milkshake: Bubblegum 500ml", "price": 50},
+  {"id": "coo0", "cat": "Coolers", "grp": "Lemonade & mint", "size": "350ml", "name": "Cooler: Lemonade & mint 350ml", "price": 35},
+  {"id": "coo1", "cat": "Coolers", "grp": "Lemonade & mint", "size": "500ml", "name": "Cooler: Lemonade & mint 500ml", "price": 45},
+  {"id": "coo2", "cat": "Coolers", "grp": "Granadilla", "size": "350ml", "name": "Cooler: Granadilla 350ml", "price": 35},
+  {"id": "coo3", "cat": "Coolers", "grp": "Granadilla", "size": "500ml", "name": "Cooler: Granadilla 500ml", "price": 45},
+  {"id": "coo4", "cat": "Coolers", "grp": "Raspberry", "size": "350ml", "name": "Cooler: Raspberry 350ml", "price": 35},
+  {"id": "coo5", "cat": "Coolers", "grp": "Raspberry", "size": "500ml", "name": "Cooler: Raspberry 500ml", "price": 45},
+  {"id": "coo6", "cat": "Coolers", "grp": "Strawberry", "size": "350ml", "name": "Cooler: Strawberry 350ml", "price": 35},
+  {"id": "coo7", "cat": "Coolers", "grp": "Strawberry", "size": "500ml", "name": "Cooler: Strawberry 500ml", "price": 45},
+  {"id": "coo8", "cat": "Coolers", "grp": "Passion fruit", "size": "350ml", "name": "Cooler: Passion fruit 350ml", "price": 35},
+  {"id": "coo9", "cat": "Coolers", "grp": "Passion fruit", "size": "500ml", "name": "Cooler: Passion fruit 500ml", "price": 45}
 ];
 // ==================================================
 
@@ -449,10 +494,18 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.da
 show(["order","kitchen","online","display","summary"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "order");
 
 // ----- menu + cart -----
-const KITCHEN_PREFIX = {Croissants:"Croissant", Toasties:"Toastie", Savoury:"Savoury"};
+const KITCHEN_PREFIX = {Croissants:"Croissant", Toasties:"Toastie", Savoury:"Savoury", Kotas:"Kota", Wraps:"Wrap"};
+// small hint under each tab name (change or add lines here)
+const CAT_NOTES = {Savoury:"Wings come spicy or barbecue", Kotas:"Pick the kota size by name", Burgers:"All burgers come with mushroom sauce. Pick burger only or with chips.", Schnitzel:"Pick mushroom or cheese sauce. Bacon bits are optional.", Wraps:"Wrap only, or with chips", Salads:"Fresh salads", Toasties:"Pick brown or white bread", "Hot Drinks":"Coffee and more", "Iced Coffee":"Medium or large"};
+const BREAD_OPTS = [{label:"Bread", choices:[{n:"Brown"}, {n:"White"}]}];
+const getOpts = d => d.opts && d.opts.length ? d.opts : d.bread ? BREAD_OPTS : null;
 const kname = d => { const p = KITCHEN_PREFIX[d.cat]; return p && !d.name.toLowerCase().includes(p.toLowerCase()) ? p + ", " + d.name : d.name; };
-const info = k => { const [id, br] = k.split("|"); const d = MENU.find(m => m.id === id); return {d, name: kname(d) + (br ? " (" + br + ")" : "")}; };
-let bread = "Brown", soldout = {};
+const info = k => {
+  const [id, ...picks] = k.split("|"), d = MENU.find(m => m.id === id), o = getOpts(d) || [];
+  const extra = picks.reduce((s, p, i) => { const c = (o[i] ? o[i].choices : []).find(x => x.n === p); return s + (c && c.x ? Number(c.x) : 0); }, 0);
+  return {d, price: d.price + extra, name: kname(d) + (picks.length ? " (" + picks.join(", ") + ")" : "")};
+};
+let soldout = {}, query = "";
 const CATS = [...new Set(MENU.map(d => d.cat))];
 let curCat = CATS[0];
 const NO_KITCHEN = ["Drinks", "Magwinya"];      // the counter just hands these out; add or remove a category name to change it
@@ -462,26 +515,58 @@ function drawCats(){
   $("cats").innerHTML = CATS.map(c => { const n = catCount(c);
     return `<button data-c="${c}" class="${c === curCat ? "on" : ""}">${c}${n ? `<i>${n}</i>` : ""}</button>`; }).join("");
 }
+const fromTag = d => { const o = getOpts(d); return o && o.some(g => g.choices.some(c => c.x > 0)) ? "from " : ""; };
+function dishBtn(d, label, tag){
+  const o = getOpts(d);
+  return `<button class="dish" data-id="${d.id}">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}<b>${esc(label)}</b>${d.desc ? `<small>${esc(d.desc)}</small>` : ""}<span>${fromTag(d)}${R(d.price)}</span>${o ? `<span class="pick">tap to choose ▾</span>` : ""}</button>`;
+}
 function drawMenu(){
   drawCats();
+  const q = query.trim().toLowerCase();
+  if(q){
+    const hits = MENU.filter(d => (d.cat + " " + (d.grp || "") + " " + (d.size || "") + " " + d.name + " " + (d.desc || "")).toLowerCase().includes(q));
+    $("menu").innerHTML = `<h2 class="catname">Search: ${esc(query.trim())}</h2><div class="grid">${hits.map(d => dishBtn(d, d.size ? d.grp + " " + d.size : d.grp || d.name, d.cat)).join("") || `<div class="empty">Nothing found. Try another word.</div>`}</div>`;
+    drawSold(); return;
+  }
   const items = MENU.filter(d => d.cat === curCat);
-  const tg = items.some(d => d.bread) ? `<div class="bread">Bread: <button data-b="Brown" class="${bread === "Brown" ? "on" : ""}">Brown</button><button data-b="White" class="${bread === "White" ? "on" : ""}">White</button></div>` : "";
-  const btn = (d, label) => `<button class="dish${d.bread ? " bd" : ""}" data-id="${d.id}"><b>${esc(label)}</b><span>${R(d.price)}</span></button>`;
   const seen = new Set(), tiles = [];
   items.forEach(d => {
-    if(!d.size){ tiles.push(btn(d, d.grp || d.name)); return; }
+    if(!d.size){ tiles.push(dishBtn(d, d.grp || d.name)); return; }
     if(seen.has(d.grp)) return; seen.add(d.grp);
-    tiles.push(`<div class="dgroup"><h4>${esc(d.grp)}</h4><div class="sizes">${items.filter(x => x.grp === d.grp).map(x => btn(x, x.size)).join("")}</div></div>`);
+    tiles.push(`<div class="dgroup"><h4>${esc(d.grp)}</h4><div class="sizes">${items.filter(x => x.grp === d.grp).map(x => dishBtn(x, x.size)).join("")}</div></div>`);
   });
-  $("menu").innerHTML = `<h2 class="catname">${esc(curCat)}</h2>${tg}<div class="grid">${tiles.join("")}</div>`;
+  $("menu").innerHTML = `<h2 class="catname">${esc(curCat)}</h2>${CAT_NOTES[curCat] ? `<p class="catnote">${esc(CAT_NOTES[curCat])}</p>` : ""}<div class="grid">${tiles.join("")}</div>`;
   drawSold();
 }
-$("cats").onclick = e => { const b = e.target.closest("[data-c]"); if(!b) return; curCat = b.dataset.c; drawMenu(); };
-$("menu").onclick = e => {
-  const t = e.target.closest("[data-b]");
-  if(t){ bread = t.dataset.b; document.querySelectorAll(".bread button").forEach(x => x.classList.toggle("on", x === t)); return; }
+// pop-up with a dropdown for each choice (sauce, bread, chips...). Resolves with the picks, or null if cancelled.
+function askOptions(d){
+  return new Promise(res => {
+    const o = getOpts(d);
+    const m = document.createElement("div"); m.className = "modal" + ($("order").classList.contains("light") ? " light" : "");
+    m.innerHTML = `<div class="box optbox"><h3>${esc(d.grp && d.size ? d.grp + " " + d.size : d.name)}</h3><p>${esc(d.desc || "Choose below")}</p>`
+      + o.map((g, i) => `<label for="opt${i}">${esc(g.label)}</label><select id="opt${i}" data-i="${i}"><option value="">Choose…</option>${g.choices.map(c => `<option value="${esc(c.n)}">${esc(c.n)}${c.x > 0 ? " (+" + R(c.x) + ")" : ""}</option>`).join("")}</select>`).join("")
+      + `<div class="optprice" id="optprice"></div><button class="big" id="optok" disabled>Add to order</button><button class="cancel" id="optno">Cancel</button></div>`;
+    document.body.appendChild(m);
+    const sels = [...m.querySelectorAll("select")], done = v => { m.remove(); res(v); };
+    const upd = () => {
+      const picks = sels.map(x => x.value), ok = picks.every(Boolean);
+      const extra = picks.reduce((s, p, i) => { const c = o[i].choices.find(x => x.n === p); return s + (c && c.x ? Number(c.x) : 0); }, 0);
+      m.querySelector("#optprice").textContent = ok ? "Price: " + R(d.price + extra) : "Pick every choice to continue";
+      m.querySelector("#optok").disabled = !ok;
+    };
+    sels.forEach(x => x.onchange = upd); upd();
+    if(sels.length === 1) setTimeout(() => sels[0].focus(), 50);
+    m.querySelector("#optok").onclick = () => done(sels.map(x => x.value));
+    m.querySelector("#optno").onclick = () => done(null);
+    m.onclick = e => { if(e.target === m) done(null); };
+  });
+}
+$("msearch").oninput = e => { query = e.target.value; drawMenu(); };
+$("cats").onclick = e => { const b = e.target.closest("[data-c]"); if(!b) return; curCat = b.dataset.c; query = ""; $("msearch").value = ""; drawMenu(); };
+$("menu").onclick = async e => {
   const b = e.target.closest(".dish"); if(!b || b.disabled) return;
-  const d = MENU.find(m => m.id === b.dataset.id), k = d.bread ? d.id + "|" + bread : d.id;
+  const d = MENU.find(m => m.id === b.dataset.id); let k = d.id;
+  if(getOpts(d)){ const picks = await askOptions(d); if(!picks) return; k = d.id + "|" + picks.join("|"); }
   cart[k] = (cart[k] || 0) + 1; drawCart();
   b.classList.add("added"); setTimeout(() => b.classList.remove("added"), 250);
   try{ navigator.vibrate && navigator.vibrate(15); }catch(x){}
@@ -492,7 +577,7 @@ function drawCart(){
     return `<div class="row"><span>${esc(info(id).name)}</span><span class="qty">
       <button data-id="${id}" data-d="-1">−</button> <b>${cart[id]}</b> <button data-id="${id}" data-d="1">+</button></span></div>`;
   }).join("") : `<div class="empty">Tap a dish to add it.</div>`;
-  const total = ids.reduce((s,id) => s + cart[id] * info(id).d.price, 0), count = ids.reduce((s,id) => s + cart[id], 0);
+  const total = ids.reduce((s,id) => s + cart[id] * info(id).price, 0), count = ids.reduce((s,id) => s + cart[id], 0);
   $("ctotal").textContent = money(total);
   const quick = isQuick(ids);
   $("send").disabled = !ids.length || (!quick && !slip);
@@ -588,7 +673,7 @@ $("send").onclick = async () => {
   if(!quick && usedSlips().has(slip)){ alert("That slip number is already in use."); slip = null; drawSlips(); return; }
   const items = Object.keys(cart).map(id => {
     const x = info(id);
-    return {id, name:x.name, price:x.d.price, qty:cart[id]};
+    return {id, name:x.name, price:x.price, qty:cart[id]};
   });
   const total = items.reduce((s,i) => s + i.price * i.qty, 0);
   const pay = await askPayment(total, quick);                                   // nothing is sent until the payment is confirmed
@@ -668,7 +753,7 @@ function stockGroups(c){ const seen = new Set(), out = [];
 function drawSold(){
   document.querySelectorAll(".dish").forEach(b => {
     const so = !!soldout[b.dataset.id]; b.disabled = so; b.classList.toggle("so", so);
-    b.querySelector("span").textContent = so ? "SOLD OUT" : R(MENU.find(m => m.id === b.dataset.id).price);
+    { const dd = MENU.find(m => m.id === b.dataset.id), sp = [...b.querySelectorAll("span")].find(x => !x.className); if(sp) sp.textContent = so ? "SOLD OUT" : fromTag(dd) + R(dd.price); }
   });
   $("stock").innerHTML = CATS.map(c => `<div class="stocktitle">${esc(c)}</div><div class="stock">` + stockGroups(c).map(g => {
     const n = g.ids.filter(id => soldout[id]).length, all = n === g.ids.length;
