@@ -176,25 +176,30 @@ nav button span{font-weight:700}
 .refunds p{margin:0 0 8px;color:var(--ink);font-size:15px}
 .refunds div{padding:4px 0;border-top:1px solid #4a2a26}
 
-/* ===== TV display: full screen, yellow Preparing | black Ready ===== */
+/* ===== TV display: charcoal Preparing | warm white Ready, orange numbers ===== */
 body[data-view=display] header,body[data-view=display] nav,body[data-view=display] #status,body[data-view=display] #signout{display:none}
-body[data-view=display]{background:#000}
-main#display{max-width:none;margin:0;padding:0}
+@font-face{font-family:F2;src:url(fonts/Fraunces-Italic-600.woff2) format("woff2");font-style:italic;font-weight:600}
+body[data-view=display]{background:#262B33}
+main#display{max-width:none;margin:0;padding:0;--d-pbg:#262B33;--d-pfg:#F6EFE6;--d-pchip:#262B33;--d-pchipfg:#F6EFE6;--d-pline:#F6EFE6;--d-pacc:rgba(246,239,230,.55);--d-rbg:#F6EFE6;--d-rfg:#1A1E24;--d-rh:#1A1E24;--d-racc:#D9651A;--d-rchip:#D9651A;--d-rchipfg:#FFF8EE;--d-promo:#1A1E24}
 #display .board>div{padding:3vh 3vw;min-height:100vh}
-#display .board>div:first-child{background:var(--amber);color:#111}
-#display .board>div:last-child{background:#000;color:#fff}
-#display .board>div:first-child h2{color:#111}
-#display .board>div:last-child h2{color:var(--amber)}
-#display .bn{background:#111;color:var(--amber);font-size:min(11vw,150px)}
-#display .bignums.ready .bn{background:var(--amber);color:#111}
+#display .board>div:first-child{background:var(--d-pbg);color:var(--d-pfg)}
+#display .board>div:last-child{background:var(--d-rbg);color:var(--d-rfg)}
+#display .board h2{font-family:F2,Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;text-transform:none;letter-spacing:.01em;font-size:clamp(36px,4.6vw,76px);line-height:1.1;margin:0 0 .45em}
+#display .board h2:after{content:"";display:block;width:2.4em;height:.07em;min-height:4px;border-radius:4px;margin-top:.22em}
+#display .board>div:first-child h2{color:var(--d-pfg)}
+#display .board>div:first-child h2:after{background:var(--d-pacc)}
+#display .board>div:last-child h2{color:var(--d-rh)}
+#display .board>div:last-child h2:after{background:var(--d-racc)}
+#display .bn{background:var(--d-pchip);color:var(--d-pchipfg);box-shadow:inset 0 0 0 3px var(--d-pline);font-size:min(11vw,150px)}
+#display .bignums.ready .bn{background:var(--d-rchip);color:var(--d-rchipfg);box-shadow:none}
 #display .empty{opacity:.5;font-size:40px}
-#display .board>div:first-child .empty{color:#111}
+#display .board>div:first-child .empty{color:var(--d-pfg)}
 .exitfs{display:none;position:fixed;top:8px;right:8px;z-index:70;opacity:0;font:inherit;font-size:13px;padding:6px 10px;border:0;border-radius:8px;background:#000;color:#fff;cursor:pointer}
 body[data-view=display] .exitfs{display:block}
 .exitfs:hover,.exitfs:focus{opacity:.85}
 /* rotating messages at the bottom of the Ready side (outside #d-ready, so the number redraws never touch it) */
 #display .board>div:last-child{display:flex;flex-direction:column}
-#promo{margin-top:auto;padding-top:4vh;max-width:22em;color:var(--amber);font-weight:700;font-size:clamp(26px,3.2vw,54px);line-height:1.25;opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
+#promo{margin-top:auto;padding-top:4vh;max-width:22em;color:var(--d-promo);font-weight:700;font-size:clamp(26px,3.2vw,54px);line-height:1.25;opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}
 #promo.show{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){#promo{transform:none}}
 
@@ -779,9 +784,9 @@ const cyl = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 20), ball = r => ne
 
 function apronTex(){
   const c = document.createElement("canvas"); c.width = 200; c.height = 240; const g = c.getContext("2d");
-  g.fillStyle = "#f7b52c"; g.fillRect(0, 0, 200, 240);
-  g.strokeStyle = "#111"; g.lineWidth = 8; g.strokeRect(10, 10, 180, 220);
-  g.fillStyle = "#111"; g.textAlign = "center"; g.font = "800 62px system-ui,sans-serif";
+  g.fillStyle = "#D9651A"; g.fillRect(0, 0, 200, 240);
+  g.strokeStyle = "#FFF8EE"; g.lineWidth = 8; g.strokeRect(10, 10, 180, 220);
+  g.fillStyle = "#FFF8EE"; g.textAlign = "center"; g.font = "800 62px system-ui,sans-serif";
   g.fillText("Good", 100, 112); g.fillText("Eats", 100, 178);
   return new THREE.CanvasTexture(c);
 }
@@ -850,8 +855,8 @@ async function play(n, src, hooks){
 
   // the number card, as a thick 3D slab
   const c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * a.height / a.width);
-  const g = c.getContext("2d"); g.fillStyle = "#222"; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = "#f7b52c"; g.font = `800 ${c.height * .62}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, c.width / 2, c.height * .54);
+  const g = c.getContext("2d"); g.fillStyle = "#262B33"; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = "#F6EFE6"; g.lineWidth = c.height * .035; g.strokeRect(c.height*.02, c.height*.02, c.width - c.height*.04, c.height - c.height*.04);
+  g.fillStyle = "#F6EFE6"; g.font = `800 ${c.height * .62}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, c.width / 2, c.height * .54);
   const side = mat(0x141414), chip = new THREE.Mesh(new THREE.BoxGeometry(a.width, a.height, 40), [side, side, side, side, new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c)}), side]);
   chip.rotation.y = .35 * f; sc.add(chip);
 
