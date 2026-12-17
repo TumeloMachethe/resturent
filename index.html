@@ -298,9 +298,9 @@ main#menutv{position:fixed;top:0;left:0;right:0;bottom:0;max-width:none;margin:0
   <button data-v="order">Take orders <span id="rcount"></span></button>
   <button data-v="kitchen">Kitchen <span id="kcount"></span></button>
   <button data-v="online">Online orders <span id="ocount"></span></button>
-  <button data-v="display">Display</button>
-  <button data-v="menutv">Menu TV</button>
-  <button id="tvremote" type="button">TV</button>
+  <button data-v="display">Order display</button>
+  <button data-v="menutv">Menu display</button>
+  <button id="tvremote" type="button">TV remote</button>
   <button data-v="summary">Today</button>
 </nav>
 
@@ -1154,7 +1154,11 @@ function startOrders(){
   orders = snap.val() || {};
   const list = Object.entries(orders).map(([k,o]) => ({k,...o}));
   const fresh = list.filter(o => o.status === "new").length;
-  if(loaded && fresh > lastNew) beep();
+  const onTV = document.body.dataset.view === "display";      // sounds play only on the Order display (the TV)
+  if(loaded && fresh > lastNew && onTV) beep();
+  const readyNow = new Set(list.filter(o => o.status === "ready").map(o => o.k));
+  if(loaded && onTV && [...readyNow].some(k => !readyPrev.has(k))) readyChime();   // order came back from the kitchen
+  readyPrev = readyNow;
   lastNew = fresh; loaded = true;
   drawSlips(); drawDisplay(list); drawKitchen(list); drawReady(list); drawSummary(list); showRecall();
   $("status").textContent = "● live";
@@ -1336,7 +1340,7 @@ $("reset").onclick = () => {
 };
 
 // ----- kitchen beep -----
-let ctx;
+let ctx, readyPrev = new Set();
 function tone(t, f){
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = "square"; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
@@ -1346,6 +1350,20 @@ function beep(){
   try{
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     const t = ctx.currentTime; tone(t, 1000); tone(t + .4, 1000);
+  }catch(e){}
+}
+// soft, smooth "order ready" chime: gentle sine bells, low volume (change master.gain.value to adjust)
+function readyChime(){
+  try{
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    const t = ctx.currentTime;
+    const master = ctx.createGain(); master.gain.value = .35; master.connect(ctx.destination);
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), st = t + i * .22;
+      o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(master);
+      g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(.6, st + .05); g.gain.exponentialRampToValueAtTime(.0001, st + 1.1);
+      o.start(st); o.stop(st + 1.2);
+    });
   }catch(e){}
 }
 $("snd").onclick = () => { beep(); $("snd").textContent = "Sound on (tap to test)"; };
@@ -1404,7 +1422,7 @@ function startOnline(){ db.ref("onlineOrders").orderByChild("status").equalTo("n
   online = snap.val() || {};
   const list = Object.entries(online).map(([k,o]) => ({k, ...o})).filter(o => o.status === "new")
     .sort((a,b) => a.createdAt - b.createdAt);
-  if(onlineLoaded && list.length > lastOnlineNew) chime();
+  if(onlineLoaded && list.length > lastOnlineNew && document.body.dataset.view === "display") chime();
   lastOnlineNew = list.length; onlineLoaded = true;
   $("ocount").textContent = list.length ? "(" + list.length + ")" : "";
   document.querySelector('nav button[data-v="online"]').classList.toggle("pulse", list.length > 0);
