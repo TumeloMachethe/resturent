@@ -265,6 +265,31 @@ body[data-view=display] .exitfs{display:block}
 .optbox select:focus{outline:2px solid var(--amber)}
 .optbox .optprice{font-size:22px;font-weight:700;margin:14px 0 8px}
 .optbox .big:disabled{background:#a9b5ae}
+.xhead{margin:12px 0 4px;font-weight:700;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.xlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.xbox{display:flex;align-items:center;gap:8px;padding:10px;border:2px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.xbox input{width:22px;height:22px;flex:none}
+.xbox span{flex:1}
+.xbox b{color:var(--amber);white-space:nowrap}
+.xbox:has(input:checked){border-color:var(--amber)}
+@media(max-width:380px){.xlist{grid-template-columns:1fr}}
+/* ===== TV remote panel ===== */
+#tvpanel{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);overflow:auto;padding:16px;color:#fff;text-align:center}
+#tvpanel[hidden]{display:none}
+#tvpanel>div{max-width:520px;margin:0 auto}
+#tvbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#tvpanel button{font:inherit;font-size:19px;font-weight:700;min-height:72px;padding:10px;border:0;border-radius:12px;background:#222;color:#fff;cursor:pointer}
+#tvbtns button:last-child{background:var(--amber);color:#111}
+#tvclose{width:100%}
+/* ===== Menu TV tab ===== */
+@font-face{font-family:TVF;src:url(fonts/Fraunces-Italic-600.woff2) format("woff2");font-style:italic;font-weight:600}
+@font-face{font-family:TVF;src:url(fonts/Fraunces-Italic-800.woff2) format("woff2");font-style:italic;font-weight:800}
+@font-face{font-family:TVD;src:url(fonts/DMSans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:TVD;src:url(fonts/DMSans-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:TVD;src:url(fonts/DMSans-700.woff2) format("woff2");font-weight:700}
+body[data-view=menutv] header,body[data-view=menutv] nav,body[data-view=menutv] #status,body[data-view=menutv] #signout,body[data-view=menutv] #smile{display:none}
+body[data-view=menutv] .exitfs{display:block}
+main#menutv{position:fixed;top:0;left:0;right:0;bottom:0;max-width:none;margin:0;padding:0;z-index:40}
 </style>
 </head>
 <body>
@@ -274,6 +299,8 @@ body[data-view=display] .exitfs{display:block}
   <button data-v="kitchen">Kitchen <span id="kcount"></span></button>
   <button data-v="online">Online orders <span id="ocount"></span></button>
   <button data-v="display">Display</button>
+  <button data-v="menutv">Menu TV</button>
+  <button id="tvremote" type="button">TV</button>
   <button data-v="summary">Today</button>
 </nav>
 
@@ -324,6 +351,86 @@ body[data-view=display] .exitfs{display:block}
     <div><h2>Ready — please collect</h2><div class="bignums ready" id="d-ready"></div><div id="promo" aria-hidden="true"></div></div>
   </div>
 </main>
+
+<main id="menutv"></main>
+<div id="tvpanel" hidden><div><b>Show on the TV for 2 minutes</b><div id="tvbtns"></div><p id="tvmsg" role="status"></p><button type="button" id="tvclose">Close</button></div></div>
+<template id="tvtpl"><style>
+:host{display:block;overflow:hidden;background:#FBF0E1;cursor:none}
+
+*{box-sizing:border-box;margin:0;padding:0}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#FBF0E1;color:#2B1A12;font-family:TVD,Arial,sans-serif}
+.s,h1,.pr,.tag,#clk{font-family:TVF,Georgia,serif;font-style:italic}
+#glow{position:absolute;left:1250px;top:150px;width:760px;height:760px;border-radius:50%;background:#E8A56C;opacity:.3}
+#logo{position:absolute;left:80px;top:52px;font-size:62px;font-weight:800;line-height:1}
+#logo i,h1 span{color:#C4540F}
+#logo small{display:block;font:700 15px TVD,Arial,sans-serif;letter-spacing:.42em;margin-top:12px}
+#ttl{position:absolute;left:520px;width:880px;top:40px;text-align:center}
+#lbl{font-weight:700;font-size:22px;letter-spacing:.4em;text-transform:uppercase;color:#C4540F}
+h1{font-size:76px;font-weight:600;line-height:1.1;margin-top:4px}
+#clk{position:absolute;right:80px;top:52px;font-size:58px;font-weight:600}
+#menu{position:absolute;left:80px;top:220px;width:1060px;height:740px}
+#cols{height:740px;-webkit-column-gap:56px;column-gap:56px}
+.cat{-webkit-column-break-inside:avoid;page-break-inside:avoid;break-inside:avoid;margin-bottom:.8em;display:inline-block;width:100%}
+.pill{display:inline-block;background:#2B1A12;color:#FBF0E1;font-weight:700;font-size:.62em;letter-spacing:.2em;text-transform:uppercase;padding:.42em 1.1em;border-radius:2em;margin-bottom:.4em}
+.it{display:flex;align-items:baseline;padding:.14em 0}
+.nm{font-weight:600}
+.ld{flex:1;border-bottom:3px dotted rgba(43,26,18,.28);margin:0 .4em;min-width:.8em}
+.pr{font-weight:800;color:#C4540F;font-size:1.05em;white-space:nowrap}
+.ds{font-size:.6em;opacity:.72;margin:-.05em 0 .25em}
+.nw{display:inline-block;background:#C4540F;color:#fff;font-size:.45em;font-weight:700;letter-spacing:.15em;padding:.3em .7em;border-radius:1em;margin-left:.5em;vertical-align:middle}
+.nt{font-size:.58em;font-style:italic;color:#C4540F;margin-top:.3em;font-weight:600}
+.in{-webkit-animation:fi .6s ease-out both;animation:fi .6s ease-out both}
+@-webkit-keyframes fi{from{opacity:0;-webkit-transform:translateY(18px)}to{opacity:1;-webkit-transform:none}}
+@keyframes fi{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#side{position:absolute;left:1190px;top:200px;width:680px;height:780px}
+#pics{position:absolute;left:0;top:0;width:680px;height:380px}
+.pic{position:absolute;width:320px;height:320px}
+.pic:nth-child(1){left:0;top:40px}.pic:nth-child(2){left:350px;top:10px}
+.one .pic:nth-child(1){left:180px;top:20px}
+.arc{position:absolute;left:-18px;top:-18px;right:-18px;bottom:-18px;border-radius:50%;border:18px solid transparent;border-top-color:#C4540F;border-right-color:#C4540F;-webkit-transform:rotate(-15deg);transform:rotate(-15deg)}
+.dsc{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:#EFD9B8;box-shadow:inset 0 -24px 40px rgba(196,84,15,.14)}
+.fd{position:absolute;left:-8%;top:-12%;width:116%;height:116%;opacity:0;will-change:transform}
+.fd img{display:block;width:100%;height:100%;object-fit:contain;-webkit-filter:drop-shadow(0 22px 18px rgba(43,26,18,.35));filter:drop-shadow(0 22px 18px rgba(43,26,18,.35))}
+.ph .fd{left:0;top:0;width:100%;height:100%}
+.ph .fd img{object-fit:cover;border-radius:50%;-webkit-filter:none;filter:none}
+.tag{position:absolute;right:-6px;bottom:16px;background:#2B1A12;color:#FBF0E1;font-weight:800;font-size:44px;padding:4px 26px;border-radius:40px;opacity:0}
+.go .fd{-webkit-animation:pop .8s ease-out both,dr 7s ease-in-out .8s infinite alternate;animation:pop .8s ease-out both,dr 7s ease-in-out .8s infinite alternate}
+.go .pic:nth-child(2) .fd{-webkit-animation-delay:.25s,1.05s;animation-delay:.25s,1.05s}
+.go .tag{-webkit-animation:fi .5s ease-out .7s both;animation:fi .5s ease-out .7s both}
+@-webkit-keyframes pop{from{opacity:0;-webkit-transform:scale(.9)}to{opacity:1;-webkit-transform:scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@-webkit-keyframes dr{from{opacity:1;-webkit-transform:scale(1)}to{opacity:1;-webkit-transform:scale(1.015) translateY(-6px)}}
+@keyframes dr{from{opacity:1;transform:scale(1)}to{opacity:1;transform:scale(1.015) translateY(-6px)}}
+.nv #pics{top:40px;height:700px}.nv .pic{width:330px;height:330px}
+.nv .pic:nth-child(1){left:20px;top:0}.nv .pic:nth-child(2){left:320px;top:340px}.nv .one .pic:nth-child(1){left:170px;top:140px;width:380px;height:380px}
+.k #glow{opacity:0}.k .arc{display:none}.k .pic:nth-child(2) .tag{display:none}.k .pic:nth-child(1) .tag{left:-10px;right:auto;top:200px;bottom:auto;z-index:5}.k .dsc{background:#C4540F;box-shadow:none}
+.k .pic:nth-child(1){left:330px;top:-30px;width:480px;height:480px}
+.k .pic:nth-child(2){left:90px;top:330px;width:420px;height:420px}
+#vid{position:absolute;left:0;top:400px;width:680px;height:382px;border-radius:28px;overflow:hidden;background:#2B1A12;opacity:0;-webkit-transform:scale(.95);transform:scale(.95);transition:opacity .6s,transform .6s;box-shadow:0 24px 50px rgba(43,26,18,.3)}
+#vid.on{opacity:1;-webkit-transform:none;transform:none;transition-delay:1.2s}
+#vid video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#vid video.on{opacity:1}
+#ft{position:absolute;left:0;right:0;bottom:0;height:96px;background:#C4540F;color:#FBF0E1;display:flex;align-items:center;justify-content:space-between;padding:0 80px;font-size:28px;font-weight:600}
+#fx{white-space:nowrap;display:block;max-width:1420px}
+#ft b{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:20px;margin-right:10px}
+#dots i{display:inline-block;width:14px;height:14px;border-radius:50%;background:rgba(251,240,225,.4);margin-left:10px}
+#dots i.on{background:#FBF0E1}
+#go{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(43,26,18,.85);color:#FBF0E1;display:flex;align-items:center;justify-content:center;font:italic 800 6vw TVF,Georgia,serif;z-index:9;cursor:pointer}
+
+</style>
+<div id="st">
+  <div id="glow"></div>
+  <div id="logo" class="s">Good <i>Eats</i><small>GQEBERHA</small></div>
+  <div id="ttl"><div id="lbl"></div><h1 id="h1"></h1></div>
+  <div id="clk"></div>
+  <div id="menu"><div id="cols"></div></div>
+  <div id="side"><div id="pics"></div>
+    <div id="vid"><video id="va" muted playsinline preload="auto"></video><video id="vb" muted playsinline preload="auto"></video></div>
+  </div>
+  <div id="ft"></div>
+</div>
+<div id="go">Tap to start</div>
+</template>
 
 <main id="summary">
   <div id="lock"><h2>Owner PIN</h2><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button class="big" id="unlock">Unlock</button><div id="pinmsg"></div></div>
@@ -380,7 +487,7 @@ const MENU = [
   {"id": "kot1", "cat": "Kotas", "name": "Mshana", "price": 35},
   {"id": "kot2", "cat": "Kotas", "name": "Nazo", "price": 40},
   {"id": "kot3", "cat": "Kotas", "name": "Luwin", "price": 45},
-  {"id": "kot4", "cat": "Kotas", "name": "Big G", "price": 50},
+  {"id": "kot4", "cat": "Kotas", "name": "Big G", "price": 55},
   {"id": "kot5", "cat": "Kotas", "name": "Mega G", "price": 65},
   {"id": "bur1", "cat": "Burgers", "name": "Bacon & Cheese Burger", "price": 45, "opts": [{"label": "How would you like it?", "choices": [{"n": "Burger only", "x": 0}, {"n": "With chips", "x": 15}]}]},
   {"id": "bur2", "cat": "Burgers", "name": "Jalapeño Burger", "price": 45, "opts": [{"label": "How would you like it?", "choices": [{"n": "Burger only", "x": 0}, {"n": "With chips", "x": 15}]}]},
@@ -472,6 +579,14 @@ const MENU = [
 ];
 // ==================================================
 
+// ====== COUNTER EXTRAS (copied from the old menu; optional tick boxes in the item pop-up) ======
+// price 0 = free. Only these categories get tick boxes. The Menu TV footer reads this same list.
+const _X = [{name:"Sliced cheese",price:3},{name:"Sliced polony",price:2},{name:"Grated cheese",price:5},{name:"Bacon",price:5},{name:"Avo",price:7},{name:"Mushroom",price:5},{name:"Egg",price:5},{name:"Atchar",price:5}];
+const EXTRAS = {Burgers:_X, Toasties:_X, Croissants:_X, Chips:_X, Schnitzel:[{name:"Add bacon bits",price:0}]};
+// an extra is skipped when the item already has the same choice in its drop-downs (schnitzel already asks for bacon bits)
+const extrasFor = d => (EXTRAS[d.cat] || []).filter(x => !(getOpts(d) || []).some(g => g.choices.some(c => String(c.n).toLowerCase() === x.name.toLowerCase())));
+// ==================================================
+
 firebase.initializeApp({
   apiKey: "AIzaSyAw3R0axrko_vrLZRKMPCioI62ZtuP-Xow",
   authDomain: "restaurant-order-a7eaf.firebaseapp.com",
@@ -494,9 +609,10 @@ function show(v){
   document.querySelectorAll("main").forEach(m => m.classList.toggle("on", m.id === v));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   location.hash = v; document.body.dataset.view = v;
+  if(window.tvView) window.tvView(v);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
-show(["order","kitchen","online","display","summary"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "order");
+show(["order","kitchen","online","display","menutv","summary"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "order");
 
 // ----- menu + cart -----
 const KITCHEN_PREFIX = {Croissants:"Croissant", Toasties:"Toastie", Savoury:"Savoury", Kotas:"Kota", Wraps:"Wrap"};
@@ -506,9 +622,12 @@ const BREAD_OPTS = [{label:"Bread", choices:[{n:"Brown"}, {n:"White"}]}];
 const getOpts = d => d.opts && d.opts.length ? d.opts : d.bread ? BREAD_OPTS : null;
 const kname = d => { const p = KITCHEN_PREFIX[d.cat]; return p && !d.name.toLowerCase().includes(p.toLowerCase()) ? p + ", " + d.name : d.name; };
 const info = k => {
-  const [id, ...picks] = k.split("|"), d = MENU.find(m => m.id === id), o = getOpts(d) || [];
+  const [id, ...parts] = k.split("|"), d = MENU.find(m => m.id === id), o = getOpts(d) || [];
+  const picks = parts.filter(p => p[0] !== "+"), xs = parts.filter(p => p[0] === "+");   // a segment starting with + holds the ticked extras
   const extra = picks.reduce((s, p, i) => { const c = (o[i] ? o[i].choices : []).find(x => x.n === p); return s + (c && c.x ? Number(c.x) : 0); }, 0);
-  return {d, price: d.price + extra, name: kname(d) + (picks.length ? " (" + picks.join(", ") + ")" : "")};
+  const xn = xs.length ? xs[0].slice(1).split("+").filter(Boolean) : [], xl = EXTRAS[d.cat] || [];
+  const xp = xn.reduce((s, n) => { const e = xl.find(x => x.name === n); return s + (e ? e.price : 0); }, 0);
+  return {d, price: d.price + extra + xp, name: kname(d) + (picks.length ? " (" + picks.join(", ") + ")" : "") + (xn.length ? " + " + xn.join(", ") : "")};
 };
 let soldout = {}, query = "";
 const CATS = [...new Set(MENU.map(d => d.cat))];
@@ -546,22 +665,24 @@ function drawMenu(){
 // pop-up with a dropdown for each choice (sauce, bread, chips...). Resolves with the picks, or null if cancelled.
 function askOptions(d){
   return new Promise(res => {
-    const o = getOpts(d);
+    const o = getOpts(d) || [], xl = extrasFor(d);
     const m = document.createElement("div"); m.className = "modal" + ($("order").classList.contains("light") ? " light" : "");
-    m.innerHTML = `<div class="box optbox"><h3>${esc(d.grp && d.size ? d.grp + " " + d.size : d.name)}</h3><p>${esc(d.desc || "Choose below")}</p>`
+    m.innerHTML = `<div class="box optbox"><h3>${esc(d.grp && d.size ? d.grp + " " + d.size : d.name)}</h3><p>${esc(d.desc || (o.length ? "Choose below" : "Add extras if wanted"))}</p>`
       + o.map((g, i) => `<label for="opt${i}">${esc(g.label)}</label><select id="opt${i}" data-i="${i}"><option value="">Choose…</option>${g.choices.map(c => `<option value="${esc(c.n)}">${esc(c.n)}${c.x > 0 ? " (+" + R(c.x) + ")" : ""}</option>`).join("")}</select>`).join("")
+      + (xl.length ? `<div class="xhead">Extras (optional)</div><div class="xlist">${xl.map((x, i) => `<label class="xbox"><input type="checkbox" data-x="${i}"><span>${esc(x.name)}</span><b>${x.price > 0 ? "+" + R(x.price) : "free"}</b></label>`).join("")}</div>` : "")
       + `<div class="optprice" id="optprice"></div><button class="big" id="optok" disabled>Add to order</button><button class="cancel" id="optno">Cancel</button></div>`;
     document.body.appendChild(m);
-    const sels = [...m.querySelectorAll("select")], done = v => { m.remove(); res(v); };
+    const sels = [...m.querySelectorAll("select")], boxes = [...m.querySelectorAll(".xbox input")], done = v => { m.remove(); res(v); };
+    const ticked = () => boxes.filter(b => b.checked).map(b => xl[+b.dataset.x]);
     const upd = () => {
       const picks = sels.map(x => x.value), ok = picks.every(Boolean);
-      const extra = picks.reduce((s, p, i) => { const c = o[i].choices.find(x => x.n === p); return s + (c && c.x ? Number(c.x) : 0); }, 0);
+      const extra = picks.reduce((s, p, i) => { const c = o[i].choices.find(x => x.n === p); return s + (c && c.x ? Number(c.x) : 0); }, 0) + ticked().reduce((s, x) => s + x.price, 0);
       m.querySelector("#optprice").textContent = ok ? "Price: " + R(d.price + extra) : "Pick every choice to continue";
       m.querySelector("#optok").disabled = !ok;
     };
-    sels.forEach(x => x.onchange = upd); upd();
+    sels.forEach(x => x.onchange = upd); boxes.forEach(x => x.onchange = upd); upd();
     if(sels.length === 1) setTimeout(() => sels[0].focus(), 50);
-    m.querySelector("#optok").onclick = () => done(sels.map(x => x.value));
+    m.querySelector("#optok").onclick = () => { const t = ticked(); done(sels.map(x => x.value).concat(t.length ? ["+" + t.map(x => x.name).join("+")] : [])); };
     m.querySelector("#optno").onclick = () => done(null);
     m.onclick = e => { if(e.target === m) done(null); };
   });
@@ -571,7 +692,7 @@ $("cats").onclick = e => { const b = e.target.closest("[data-c]"); if(!b) return
 $("menu").onclick = async e => {
   const b = e.target.closest(".dish"); if(!b || b.disabled) return;
   const d = MENU.find(m => m.id === b.dataset.id); let k = d.id;
-  if(getOpts(d)){ const picks = await askOptions(d); if(!picks) return; k = d.id + "|" + picks.join("|"); }
+  if(getOpts(d) || extrasFor(d).length){ const picks = await askOptions(d); if(!picks) return; if(picks.length) k = d.id + "|" + picks.join("|"); }
   cart[k] = (cart[k] || 0) + 1; drawCart();
   b.classList.add("added"); setTimeout(() => b.classList.remove("added"), 250);
   try{ navigator.vibrate && navigator.vibrate(15); }catch(x){}
@@ -726,7 +847,8 @@ function startMenu(){ db.ref("menu").on("value", sn => { const v = sn.val(); if(
   MENU.length = 0; list.forEach(d => MENU.push(d));
   CATS.length = 0; [...new Set(MENU.map(d => d.cat))].forEach(c => CATS.push(c));
   if(!CATS.includes(curCat)) curCat = CATS[0];
-  drawMenu(); }); }
+  drawMenu();
+  if(window.tvMenu) window.tvMenu(list); }); }
 function recordSale(items, total){
   try{
     const use = {};
@@ -1412,7 +1534,7 @@ $("lpass").onkeydown = e => { if(e.key === "Enter") $("lbtn").click(); };
 $("signout").onclick = () => firebase.auth().signOut().then(() => location.reload());
 firebase.auth().onAuthStateChanged(user => {
   $("loginbox").style.display = user ? "none" : "flex";
-  if(user && !liveStarted){ liveStarted = true; startSold(); startMenu(); startOrders(); startOnline(); }
+  if(user && !liveStarted){ liveStarted = true; startSold(); startMenu(); startOrders(); startOnline(); startBoard(); }
 });
 
 // ----- day / night mode: separate for Take orders and Kitchen (display + Today never change) -----
@@ -1436,6 +1558,250 @@ firebase.auth().onAuthStateChanged(user => {
     if(n.nodeType === 1 && n.classList.contains("modal") && document.getElementById("order").classList.contains("light")) n.classList.add("light");
   }))).observe(document.body, {childList:true});
 })();
+
+// ====== MENU TV (the old menu board; lives in a shadow root so its styles cannot touch the POS) ======
+(function(){
+"use strict";
+var host=document.getElementById("menutv"),root=host.attachShadow({mode:"open"});
+root.innerHTML=document.getElementById("tvtpl").innerHTML;
+var SECONDS=16;   // time each screen stays up
+var ADDRESS="21 Chapel Street, Central, Gqeberha";
+var DESC={"Skhokho":"Achaar, chips, polony, egg","Mshana":"Achaar, chips, polony, egg, cheese","Nazo":"Achaar, chips, polony, egg, cheese, Vienna","Luwin":"Achaar, chips, polony, egg, cheese, Vienna, Russian","Big G":"Achaar, chips, polony, egg, cheese, Vienna, Russian, bacon","Mega G":"Achaar, chips, polony, egg, cheese, Vienna, Russian, bacon, petty"};
+/* SCREENS. t = title, l = small label, c = categories from menu-data.js,
+   p = food circles [cutout name in images/ (no .webp), category, item for the price tag],
+   v = videos in videos/ (no .mp4), k = kota style. A NEW category must be added here too. */
+var PAGES=[
+ {t:"Burgers &amp; <span>Croissants</span>",l:"Fresh &amp; hot",c:["burgers","croissants"],p:[["burger","burgers","Bacon & Cheese","With chips"],["croissant","croissants","Cheese, Ham & Tomato"]],v:["burger","croissant"]},
+ {t:"Savoury &amp; <span>Sides</span>",l:"Fresh &amp; hot",c:["chips","savoury","wraps","magwinya","schnitzel"],p:[["chips-sauce","chips","Chips"],["russian-chips","savoury","Russian & Chips"]],v:["wings-chips","magwinya"]},
+ {t:"<span>Kotas</span>",l:"Loaded &amp; saucy",c:["kotas"],p:[["kota","kotas","Mega G"],["kota-2","kotas","-"]],v:[],k:1},
+ {t:"Toasties &amp; <span>Salads</span>",l:"Made fresh",c:["toasties","salads"],p:[["toastie","toasties"],["salad","salads"]],v:["toastie"]},
+ {t:"<span>Coffee</span>",l:"Hot &amp; iced",c:["hotdrinks","icedcoffee"],p:[["coffee","hotdrinks"]],v:["coffee"]},
+ {t:"Milkshakes &amp; <span>Smoothies</span>",l:"Ice cold",c:["milkshakes","smoothies"],p:[["milkshake","milkshakes"],["smoothie","smoothies"]],v:["milkshake"]},
+ {t:"Coolers &amp; <span>Soft Drinks</span>",l:"Ice cold",c:["coolers","drinks"],p:[["soft-drinks","drinks"],["cooler","coolers"]],v:[]}
+];
+function $(i){return root.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function R(n){return "R"+n}
+var CAT={},EX={},on=false;
+for(var k in EXTRAS)EX[k.toLowerCase()]=EXTRAS[k];
+var PHOTO={chips:"Chips",savoury:"savoury",kotas:"savoury",burgers:"burger",schnitzel:"schnitzel",wraps:"wraps",salads:"salads",croissants:"croissants",toasties:"Toasties",magwinya:"magwinya",drinks:"drinks",hotdrinks:"hotdrinks",icedcoffee:"icedcoffee",smoothies:"smoothies",milkshakes:"milkshakes",coolers:"coolers"};
+/* flat POS items -> board categories; sized items (grp + size) become one line */
+function build(list){
+  var C={},G={};
+  list.forEach(function(d){
+    var id=String(d.cat||"").toLowerCase().replace(/\s+/g,""),price=Number(d.price)||0;
+    if(!id||!d.name)return;
+    var c=C[id]||(C[id]={title:d.cat,photo:PHOTO[id]?"images/"+PHOTO[id]+".jpg":"",items:[]});
+    if(d.grp&&d.size){
+      var key=id+"|"+d.grp,it=G[key];
+      if(!it){it=G[key]={name:d.grp,price:price,sizes:[],opts:d.opts};c.items.push(it)}
+      it.sizes.push({label:d.size,price:price});it.price=Math.min(it.price,price);
+    }else c.items.push({name:String(d.name).replace(/^Coffee: /,""),price:price,desc:d.desc,opts:d.opts});
+  });
+  return C;
+}
+var holdPage=null,holdEnd=0;
+function holding(){return holdPage!==null&&Date.now()<holdEnd}
+var st=$("st"),cur=-1,tm=0,last=Date.now(),BAD={};
+
+function catHTML(id){
+  var c=CAT[id];if(!c||!c.items||!c.items.length)return "";
+  var h='<div class="cat"><div class="pill">'+esc(c.title)+'</div>';
+  c.items.forEach(function(it){
+    var pr=it.sizes?it.sizes.map(function(s){return R(s.price)}).join(" / "):R(it.price);
+    var ds=it.desc||DESC[it.name]||(it.sizes?it.sizes.map(function(s){return s.label}).join(" / "):"");
+    h+='<div class="it"><span class="nm">'+esc(it.name)+(it.isNew?'<b class="nw">NEW</b>':'')+'</span><span class="ld"></span><span class="pr">'+pr+'</span></div>'+(ds?'<div class="ds">'+esc(ds)+'</div>':'');
+  });
+  var n=[];
+  if(c.note)n.push(c.note.replace(/\.\s*$/,""));
+  if(EX[id]&&["burgers","croissants","chips"].indexOf(id)<0)n.push(EX[id].map(function(e){return e.name+(e.price?" "+R(e.price):"")}).join(" · "));
+  if(id==="kotas")n.push("All kotas served with your choice of sauces");
+  /* orange note lines removed: extras will get their own section */
+  return h+'</div>';
+}
+function fitMenu(P){
+  var m=$("cols"),rows=0;
+  P.c.forEach(function(id){var c=CAT[id];if(c&&c.items)rows+=c.items.length+1.5});
+  var two=rows>10?2:1,fs=two===2?36:40;
+  m.style.webkitColumnCount=m.style.columnCount=two;
+  m.style.fontSize=fs+"px";
+  while((m.scrollHeight>m.clientHeight+2||m.scrollWidth>m.clientWidth+2)&&fs>18){fs--;m.style.fontSize=fs+"px"}
+}
+function priceOf(q){
+  var c=CAT[q[1]],its=c&&c.items||[],i,j,m=1e9,it;
+  for(i=0;i<its.length;i++){it=its[i];
+    if(q[2]&&(it.name===q[2]||it.name===q[2]+" Burger")){var x=0;
+      (it.opts||[]).forEach(function(g){g.choices.forEach(function(o){if(o.n===q[3])x=Number(o.x)||0})});
+      return R(it.price+x)}
+    if(it.price<m)m=it.price}
+  return m<1e9?R(m):"";
+}
+/* cutout .webp, then .png, then the category photo cropped round, then hide */
+function srcFor(q,s){var c=CAT[q[1]]||{};return s===0?"images/"+q[0]+".webp":s===1?"images/"+q[0]+".png":c.photo||""}
+function picsHTML(P){
+  return P.p.map(function(q){var s=BAD[q[0]]||0,pr=q[2]==="-"?"":priceOf(q);
+    return '<div class="pic'+(s===2?' ph':'')+'"'+(s>2?' style="visibility:hidden"':'')+'><div class="arc"></div><div class="dsc"></div><div class="fd"><img alt="" data-n="'+q[0]+'" data-c="'+q[1]+'" src="'+esc(srcFor(q,s))+'"></div>'+(pr?'<div class="tag">'+pr+'</div>':'')+'</div>';
+  }).join("");
+}
+function wire(box){
+  var im=box.getElementsByTagName("img"),i;
+  for(i=0;i<im.length;i++)im[i].onerror=function(){
+    var q=[this.getAttribute("data-n"),this.getAttribute("data-c")],s=(BAD[q[0]]||0)+1,src=srcFor(q,s);
+    BAD[q[0]]=s;var pic=this.parentNode.parentNode;
+    if(s<=2&&src){if(s===2)pic.className+=" ph";this.src=src}else{BAD[q[0]]=3;pic.style.visibility="hidden"}
+  };
+}
+function again(el,cls){el.className=el.className.replace(" "+cls,"");void el.offsetWidth;el.className+=" "+cls}
+
+/* ---- videos: two players, the hidden one preloads the next clip (one at a time) ---- */
+var V=[$("va"),$("vb")],act=0,pane=$("vid"),clips=[],ci=0,lastT=-1,shown=0;
+function has(p,n){return p.getAttribute("data-n")===n}
+function load(p,n){if(!has(p,n)){p.setAttribute("data-n",n);p.src="videos/"+n+".mp4";p.load()}}
+function nextClip(){
+  if(ci+1<clips.length)return clips[ci+1];
+  for(var j=1;j<=PAGES.length;j++){var v=PAGES[(cur+j)%PAGES.length].v;if(v.length)return v[0]}
+  return "";
+}
+function play(n){
+  var a=V[act];
+  if(!has(a,n)&&has(V[1-act],n)){act=1-act;a=V[act]}else load(a,n);
+  a.loop=clips.length===1;
+  try{a.currentTime=0}catch(e){}
+  var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+  a.className="on";V[1-act].className="";V[1-act].pause();
+  var nx=nextClip();if(nx&&!has(a,nx))load(V[1-act],nx);
+}
+V.forEach(function(p){
+  p.addEventListener("ended",function(){if(this===V[act]&&clips.length>1){ci=(ci+1)%clips.length;play(clips[ci])}});
+  p.addEventListener("error",function(){if(this===V[act])pane.className=""});
+});
+function videos(P){
+  clips=P.v;ci=0;lastT=-1;shown=Date.now();
+  if(clips.length){pane.className="on";play(clips[0])}
+  else{pane.className="";V[act].pause();var nx=nextClip();if(nx&&!has(V[act],nx))load(V[1-act],nx)}
+}
+
+function show(i){
+  if(!on)return;
+  cur=(i+PAGES.length)%PAGES.length;var P=PAGES[cur],k,d="";last=Date.now();
+  st.className=(P.k?"k ":"")+(P.v.length?"":"nv");
+  $("lbl").innerHTML=P.l;$("h1").innerHTML=P.t;again($("ttl"),"in");
+  var cols=$("cols");try{cols.innerHTML=P.c.map(catHTML).join("");fitMenu(P);again(cols,"in")}catch(e){console.warn(e)}
+  var pics=$("pics");pics.className=P.p.length===1?"one":"";pics.innerHTML=picsHTML(P);wire(pics);void pics.offsetWidth;pics.className+=" go";
+  for(k=0;k<PAGES.length;k++)d+='<i'+(k===cur?' class="on"':'')+'></i>';$("dots").innerHTML=d;
+  videos(P);footFor(P);
+  PAGES[(cur+1)%PAGES.length].p.forEach(function(q){var s=BAD[q[0]]||0;if(s<3)(new Image()).src=srcFor(q,s)});
+  clearTimeout(tm);tm=setTimeout(function(){show(cur+1)},holding()?holdEnd-Date.now()+50:SECONDS*1000);
+}
+
+/* footer, clock, scaling */
+var wa="083 941 5837",web="";
+var FOOT_DEFAULT=(wa?'<b>WhatsApp</b>'+esc(wa):'')+(web?(wa?' &nbsp;·&nbsp; ':'')+esc(web):'');
+$("ft").innerHTML='<span id="fx"></span><span id="dots"></span>';
+var XIDS=["burgers","toasties","croissants","chips"];
+function footFor(P){
+  var fx=$("fx"),ex=null,k;
+  for(k=0;k<P.c.length;k++){if(XIDS.indexOf(P.c[k])>=0&&EX[P.c[k]]){ex=EX[P.c[k]];break}}
+  fx.style.fontSize="";
+  fx.innerHTML=ex?'<b>Extras</b>'+ex.map(function(e){return esc(e.name)+" "+R(e.price)}).join(" &nbsp;·&nbsp; "):FOOT_DEFAULT;
+  var fs=28;while(fx.scrollWidth>1420&&fs>16){fs--;fx.style.fontSize=fs+"px"}
+}
+function pad(n){return(n<10?"0":"")+n}
+function tick(){var t=new Date();$("clk").textContent=pad(t.getHours())+":"+pad(t.getMinutes())}
+var SAFE=0.04;  /* safe margin on each side (4%) so TV overscan never crops the corners */
+function fit(){
+  var w=host.clientWidth,h=host.clientHeight,s=Math.min(w/1920,h/1080)*(1-SAFE*2);
+  if(!(s>0))return;
+  st.style.transform="translate("+(w-1920*s)/2+"px,"+(h-1080*s)/2+"px) scale("+s+")";st.style.webkitTransform=st.style.transform}
+window.addEventListener("resize",fit);window.addEventListener("orientationchange",fit);window.addEventListener("load",fit);
+document.addEventListener("fullscreenchange",fit);document.addEventListener("webkitfullscreenchange",fit);
+fit();setTimeout(fit,300);setTimeout(fit,1500);setTimeout(fit,4000);setInterval(fit,30000);
+tick();setInterval(tick,15000);
+
+/* tap (or remote OK) once for full screen; the page never reloads, so this never comes back */
+function start(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){$("go").style.display="none";return}
+  try{var p=f&&f.call(d);if(p&&p.catch)p.catch(function(){})}catch(e){}$("go").style.display="none";setTimeout(fit,200);setTimeout(fit,1000)}
+$("go").onclick=start;
+/* hidden remote controls: left/right (or Page Up/Down, Channel Up/Down) = previous/next screen; OK/Enter = full screen. Nothing shows on screen. */
+document.addEventListener("keydown",function(e){
+  if(!on||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  var k=e.keyCode;
+  if($("go").style.display!=="none"){start();return}
+  if(k===39||k===34||k===427){show(cur+1);e.preventDefault()}
+  else if(k===37||k===33||k===428){show(cur-1);e.preventDefault()}
+  else if(k===13||k===70){start()}
+});
+/* hidden touch controls (touch screens): tap the left or right edge of the board */
+st.addEventListener("click",function(e){
+  var x=e.clientX/window.innerWidth;
+  if(x>0.88)show(cur+1);else if(x<0.04)show(cur-1);
+});
+
+/* watchdog: never reloads. Restarts the screens if they stall; hides a frozen video */
+setInterval(function(){
+  if(!on)return;
+  if(!holding()&&Date.now()-last>SECONDS*3000)show(cur+1);
+  var a=V[act];
+  if(pane.className==="on"&&Date.now()-shown>4000){if(a.currentTime===lastT)pane.className="";lastT=a.currentTime}
+},4000);
+
+/* ---- hooks into the POS ---- */
+var LS="ge-tv-menu";
+function setMenu(list){
+  try{var C=build(list);if(!Object.keys(C).length)return false;CAT=C;return true}catch(e){console.warn(e);return false}
+}
+var saved=null;try{saved=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!(saved&&setMenu(saved)))setMenu(MENU);
+window.tvMenu=function(list){
+  if(!setMenu(list))return;
+  try{localStorage.setItem(LS,JSON.stringify(list))}catch(e){}
+  if(on)show(cur);
+};
+window.tvPages=PAGES.map(function(p){return p.t.replace(/<[^>]*>/g,"").replace(/&amp;/g,"&")});
+/* board = {page, ts}: hold that screen until 2 minutes after the tap. Empty = auto. */
+window.tvBoard=function(v){
+  var left=v&&typeof v.page==="number"&&v.ts?v.ts+120000-(Date.now()+skew):0;
+  if(left>0){holdPage=v.page;holdEnd=Date.now()+Math.min(left,120000);show(holdPage)}
+  else if(holdPage!==null){holdPage=null;show(cur+1)}
+};
+/* offline: hand the service worker the file list, only on the device showing the TV tab */
+function warm(){
+  if(!("serviceWorker" in navigator))return;
+  var W=["Fraunces-Italic-600","Fraunces-Italic-800","DMSans-400","DMSans-600","DMSans-700"].map(function(n){return "fonts/"+n+".woff2"});
+  PAGES.forEach(function(P){P.p.forEach(function(q){W.push("images/"+q[0]+".webp")});P.v.forEach(function(n){W.push("videos/"+n+".mp4")})});
+  for(var id in PHOTO)W.push("images/"+PHOTO[id]+".jpg");
+  navigator.serviceWorker.ready.then(function(r){if(r.active)r.active.postMessage({warm:W})}).catch(function(){});
+}
+window.tvView=function(v){
+  var want=v==="menutv";if(want===on)return;on=want;
+  if(on){fit();show(holding()?holdPage:cur<0?0:cur);warm()}
+  else{clearTimeout(tm);V[0].pause();V[1].pause()}
+};
+})();
+window.tvView(document.body.dataset.view);
+
+// ====== TV REMOTE (counter): writes db "board"; only these buttons write it ======
+function startBoard(){ db.ref("board").on("value", sn => window.tvBoard(sn.val()), e => console.warn("board", e.message)); }
+let tvOnline = false;
+db.ref(".info/connected").on("value", sn => { tvOnline = sn.val() === true; });
+function tvSend(page){
+  const msg = $("tvmsg");
+  if(!tvOnline){ msg.textContent = "No internet. Not sent."; return; }
+  msg.textContent = "Sending…";
+  db.ref("board").set(page === null ? {page:null} : {page, ts: firebase.database.ServerValue.TIMESTAMP})
+    .then(() => { $("tvpanel").hidden = true; })
+    .catch(() => { msg.textContent = "Not sent. Check the board rule in Firebase."; });
+}
+$("tvremote").onclick = () => {
+  $("tvbtns").innerHTML = window.tvPages.map((t,i) => `<button type="button" data-p="${i}">${esc(t)}</button>`).join("") + '<button type="button" data-p="auto">Auto</button>';
+  $("tvmsg").textContent = ""; $("tvpanel").hidden = false;
+};
+$("tvpanel").onclick = e => {
+  const b = e.target.closest("button[data-p]");
+  if(b) tvSend(b.dataset.p === "auto" ? null : Number(b.dataset.p));
+  else if(e.target.id === "tvclose" || e.target.id === "tvpanel") $("tvpanel").hidden = true;
+};
+if("serviceWorker" in navigator) window.addEventListener("load", () => { try{ navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){} });
 </script>
 </body>
 </html>
