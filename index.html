@@ -290,6 +290,23 @@ body[data-view=display] .exitfs{display:block}
 body[data-view=menutv] header,body[data-view=menutv] nav,body[data-view=menutv] #status,body[data-view=menutv] #signout,body[data-view=menutv] #smile{display:none}
 body[data-view=menutv] .exitfs{display:block}
 main#menutv{position:fixed;top:0;left:0;right:0;bottom:0;max-width:none;margin:0;padding:0;z-index:40}
+
+/* ===== fast send, wifi light, toast, slip pulse (added) ===== */
+.conn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.15);color:var(--mute);margin:2px 0 6px}
+.conn i{width:10px;height:10px;border-radius:50%;background:#9aa3a0;display:inline-block}
+.conn.ok i{background:#2ecc71}.conn.ok{color:#2e8b57}
+.conn.bad{background:#c0392b;color:#fff}.conn.bad i{background:#fff;animation:cblink 1s infinite}
+@keyframes cblink{50%{opacity:.25}}
+#sendbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:450;display:flex;flex-direction:column;gap:6px;width:min(92vw,420px);pointer-events:none}
+#sendbar .sb{pointer-events:auto;padding:12px 14px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:#d68910;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#sendbar .sb.ok{background:#1e8449}
+#sendbar .sb.slow{background:#d35400}
+#sendbar .sb.fail{background:#c0392b;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;z-index:420;background:#222;color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:opacity .18s,transform .18s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.warn{background:#d68910;color:#111}
+.slips.pulse button:not(:disabled):not(.on){animation:slipp 1.1s ease-in-out infinite}
+@keyframes slipp{0%,100%{box-shadow:0 0 0 0 rgba(214,137,16,0)}50%{box-shadow:0 0 0 4px rgba(214,137,16,.65)}}
 </style>
 </head>
 <body>
@@ -306,6 +323,7 @@ main#menutv{position:fixed;top:0;left:0;right:0;bottom:0;max-width:none;margin:0
 
 <main id="order">
   <div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="themebtn" data-theme="order" type="button" aria-label="Switch day or night mode"><span class="ico"><span class="moon">🌙</span><span class="sun">☀️</span></span><span class="tl">Day mode</span></button></div>
+  <div class="conn" id="conn"><i></i><span>Connecting…</span></div>
   <div class="smile" id="smile" aria-hidden="true"></div>
   <div class="now" id="now"></div>
   <div class="order-layout">
@@ -465,6 +483,8 @@ h1{font-size:76px;font-weight:600;line-height:1.1;margin-top:4px}
 </div>
 <button id="signout" style="position:fixed;bottom:6px;left:10px;font-size:12px;opacity:.6">Sign out</button>
 <div id="status">connecting…</div>
+<div id="sendbar" aria-live="polite"></div>
+<div id="toast" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -694,6 +714,10 @@ $("menu").onclick = async e => {
   const d = MENU.find(m => m.id === b.dataset.id); let k = d.id;
   if(getOpts(d) || extrasFor(d).length){ const picks = await askOptions(d); if(!picks) return; if(picks.length) k = d.id + "|" + picks.join("|"); }
   cart[k] = (cart[k] || 0) + 1; drawCart();
+  { const hadChoices = !!(getOpts(d) || extrasFor(d).length), noExtras = hadChoices && k === d.id;
+    const nm = d.grp && d.size ? d.grp + " " + d.size : d.name;
+    const needSlip = !isQuick(Object.keys(cart)) && !slip;
+    toast(nm + " added" + (noExtras ? ", no extras" : "") + (needSlip ? ". Now pick a slip" : "")); }
   b.classList.add("added"); setTimeout(() => b.classList.remove("added"), 250);
   try{ navigator.vibrate && navigator.vibrate(15); }catch(x){}
 };
@@ -709,6 +733,7 @@ function drawCart(){
   $("send").disabled = !ids.length || (!quick && !slip);
   $("send").textContent = !ids.length ? "Take payment" : quick ? "Take payment, hand over now" : slip ? "Take payment (slip " + slip + ")" : "Pick a slip number";
   $("cartpanel").classList.toggle("quick", quick);
+  $("slips").classList.toggle("pulse", ids.length > 0 && !quick && !slip);
   $("clear").hidden = !ids.length;
   document.body.classList.toggle("hascart", ids.length > 0);
   $("cbinfo").innerHTML = `<b>${count}</b> item${count === 1 ? "" : "s"} · <b>${money(total)}</b>`;
@@ -794,6 +819,54 @@ function askPayment(total, quick){
     upd();
   });
 }
+// ----- helpers added: toast, wifi light, fast send -----
+let toastT = null;
+function toast(msg, warn){
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (warn ? " warn" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => { t.className = ""; }, 1800);
+}
+let sentCtx = null;
+function sentBlip(){
+  try{
+    sentCtx = sentCtx || new (window.AudioContext || window.webkitAudioContext)(); sentCtx.resume();
+    const o = sentCtx.createOscillator(), g = sentCtx.createGain(), t = sentCtx.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + .07);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g); g.connect(sentCtx.destination); o.start(t); o.stop(t + .22);
+  }catch(e){}
+}
+// wifi light: green when connected to Firebase, red when not
+let fbOn = false;
+function drawConn(){
+  const on = fbOn && navigator.onLine !== false, c = $("conn");
+  c.className = "conn " + (on ? "ok" : "bad");
+  c.lastElementChild.textContent = on ? "Connected" : "No connection. Check the Wi-Fi";
+}
+db.ref(".info/connected").on("value", sn => { fbOn = sn.val() === true; drawConn(); });
+window.addEventListener("online", drawConn); window.addEventListener("offline", drawConn);
+drawConn();
+
+// today's order number is kept in memory so the tap never waits for the server
+let nextNum = null, counterRef = null, counterDay = null;
+function watchCounter(){
+  const day = today(); if(counterDay === day) return;
+  if(counterRef) counterRef.off();
+  counterDay = day; nextNum = null; counterRef = db.ref("counter/" + day);
+  counterRef.on("value", sn => { nextNum = sn.val() || 0; }, () => { nextNum = null; });
+}
+watchCounter();
+
+// one banner per order: Sending, then Sent (or slow / failed)
+function trackSend(num){
+  const el = document.createElement("div"); el.className = "sb"; el.textContent = "Sending order " + num + "…";
+  $("sendbar").appendChild(el);
+  const slowT = setTimeout(() => { el.className = "sb slow"; el.textContent = (fbOn && navigator.onLine !== false ? "Slow connection" : "No connection") + ". Order " + num + " is still sending. Check the Wi-Fi"; }, 3000);
+  return {
+    ok(){ clearTimeout(slowT); el.className = "sb ok"; el.textContent = "Order " + num + " sent ✓"; sentBlip(); setTimeout(() => el.remove(), 2200); },
+    fail(msg){ clearTimeout(slowT); el.className = "sb fail"; el.textContent = "Order " + num + " NOT sent: " + msg + " (tap to close)"; el.onclick = () => el.remove(); }
+  };
+}
+
 $("send").onclick = async () => {
   const quick = isQuick(Object.keys(cart));
   if(!quick && usedSlips().has(slip)){ alert("That slip number is already in use."); slip = null; drawSlips(); return; }
@@ -805,19 +878,33 @@ $("send").onclick = async () => {
   const pay = await askPayment(total, quick);                                   // nothing is sent until the payment is confirmed
   if(!pay) return;
   if(!quick && usedSlips().has(slip)){ alert("Slip " + slip + " was just taken on another device. Pick another slip and take the payment again."); slip = null; drawSlips(); return; }
-  $("send").disabled = true;
   const note = $("onote").value.trim().slice(0, 80);
-  db.ref("counter/" + today()).transaction(n => (n || 0) + 1).then(r => {
-    const base = {
-      num: r.snapshot.val(), slip: quick ? null : slip, items, total, status: quick ? "served" : "new", paid: true, payMethod: pay.method,
-      createdAt: firebase.database.ServerValue.TIMESTAMP
-    };
-    return db.ref("orders").push(note ? {...base, note} : base).catch(err => {
-      if(!note) throw err;                                                  // the note was the problem: still send the order
-      return db.ref("orders").push(base).then(() => alert("The order went to the kitchen, but the note could not be saved. Tell the kitchen: " + note));
+  const saved = {cart, slip, note};                                             // kept so the order can come back if the send truly fails
+  watchCounter();
+  const day = today();
+  let num;
+  if(nextNum !== null){ num = ++nextNum; }                                      // instant: no waiting for the server
+  else {                                                                        // counter not loaded yet: the old, slower way
+    $("send").disabled = true;
+    try{ num = (await db.ref("counter/" + day).transaction(n => (n || 0) + 1)).snapshot.val(); }
+    catch(err){ alert("Could not send: " + err.message); drawCart(); return; }
+  }
+  const base = {
+    num, slip: quick ? null : slip, items, total, status: quick ? "served" : "new", paid: true, payMethod: pay.method,
+    createdAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  const bar = trackSend(num);
+  cart = {}; if(!quick) slip = null; $("onote").value = ""; drawSlips(); drawCart();   // screen is free again at once
+  const sendIt = note ? db.ref("orders").push({...base, note}).catch(err => {
+    return db.ref("orders").push(base).then(() => alert("The order went to the kitchen, but the note could not be saved. Tell the kitchen: " + note));
+  }) : db.ref("orders").push(base);
+  db.ref("counter/" + day).transaction(n => Math.max(n || 0, num)).catch(() => {});   // keeps the shared counter in step, in the background
+  sendIt.then(() => { bar.ok(); recordSale(items, total); })
+    .catch(err => {
+      bar.fail(err.message);
+      if(!Object.keys(cart).length){ cart = saved.cart; slip = saved.slip; $("onote").value = saved.note; }   // give the order back so nothing is lost
+      drawSlips(); drawCart();
     });
-  }).then(() => { recordSale(items, total); cart = {}; if(!quick) slip = null; $("onote").value = ""; drawSlips(); })
-    .catch(err => { alert("Could not send: " + err.message); drawCart(); });
 };
 
 // ----- Today tab (staff login, then the owner PIN) -----
