@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shop admin</title>
 <style>
-:root{--bg:#eef1ef;--card:#fff;--ink:#16211d;--mute:#5d6b65;--line:#d5ddd9;--acc:#e0a800;--accink:#1c1600;--bad:#b3261e;--ok:#1b7f4b}
-:root[data-theme=dark]{--bg:#11171a;--card:#1a2327;--ink:#e8eeea;--mute:#98a8a1;--line:#2c3a40;--acc:#f0bc2a;--accink:#1c1600;--bad:#ff8a80;--ok:#6fd49c}
+:root{--bg:#f4f4f4;--card:#fff;--ink:#111;--mute:#616161;--line:#dcdcdc;--acc:#111;--accink:#fff;--bad:#b3261e;--ok:#1b7f4b}
+:root[data-theme=dark]{--bg:#121212;--card:#1c1c1c;--ink:#eee;--mute:#aaa;--line:#333;--acc:#eee;--accink:#111;--bad:#ff8a80;--ok:#6fd49c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
 header{display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 header h1{font-size:18px;margin:0;flex:1}
@@ -15,7 +15,7 @@ main{max-width:860px;margin:0 auto;padding:8px 14px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
 h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:16px 0 6px;color:var(--mute)}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:110px}
 button.b{border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--acc);color:var(--accink)}
 button.g,a.g{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
@@ -36,22 +36,71 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:92vw;background:var(--ok);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 #toast.show{opacity:1}#toast.bad{background:var(--bad)}
 .printonly{display:none}
+#hello{position:fixed;inset:0;z-index:40;background:#0c0c0c;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;text-align:center}
+#hello[hidden]{display:none}
+#hello>div{width:100%;max-width:420px;margin:auto}
+#hello h2{font:600 34px/1.15 Georgia,serif;margin:0 0 4px}
+#hello p{color:#c9a227;margin:0 0 24px}
+#hello input{background:#1b1b1b;color:#fff;border-color:#444;font-size:20px;text-align:center;padding:14px}
+#hello button{font:inherit;font-weight:600;border-radius:999px;padding:12px 20px;cursor:pointer;margin:5px;border:1px solid #555;background:none;color:#fff}
+#hello #hgo{background:#c9a227;border-color:#c9a227;color:#111;width:100%;margin:12px 0 0}
+#view.in{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.tile{cursor:pointer;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px}
+.tile b{display:block;font-size:24px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:140px;margin-top:10px}
+.bars i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+input[type=checkbox]{width:auto;margin-right:8px}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button{font-size:13px;border-bottom:3px solid transparent}nav button.on{border-bottom-color:#c9a227}
+@media screen and (min-width:700px){
+#app{padding-left:92px}nav{position:fixed;left:0;top:0;bottom:0;width:92px;flex-direction:column;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;z-index:6}
+nav button{padding:10px 2px}}
+/* refresh */
+.lk{display:flex;gap:8px;align-items:center;padding:4px 0}.lk label{flex:1;display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--ink)}
+.lk input[type=checkbox]{width:20px;height:20px}.lk input[type=number]{width:80px}
+details.card>summary{cursor:pointer;font-weight:700;min-height:30px}
+:root{--bg:#f3f4f2;--ink:#17140f;--line:#e1e2de;--acc:#17140f;--gold:#c9a227}
+:root[data-theme=dark]{--bg:#12110f;--card:#1d1b17;--line:#353129;--acc:#e2bd45;--accink:#17140f}
+header{background:#17140f;color:#fff;border-bottom:3px solid var(--gold);padding:10px 16px;flex-wrap:wrap}
+header h1{font:700 20px/1.2 Georgia,serif;min-width:120px}
+header .g{color:#fff;border-color:#4a4437}
+.card{border-radius:14px;padding:16px}
+h2{font:700 19px/1.3 Georgia,serif}
+button.b,button.g,button.r,a.g,input,select{min-height:44px}
+input[type=checkbox]{min-height:0}
+input,select,textarea{background:var(--card)}
+.big{font-variant-numeric:tabular-nums}
+.stats div{border-left:3px solid var(--gold)}
+.tile:hover,button.g:hover,a.g:hover{border-color:var(--gold)}
+.bars i{background:var(--gold)}
+.rs summary{min-height:30px;font-weight:600;color:var(--ink)}
+.warnbox{border-width:1px 1px 1px 5px}
+#off{background:var(--bad);color:var(--card);padding:10px 16px;font-weight:700;text-align:center}
+@media screen and (max-width:699px){
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;padding:6px 0;font-size:11px}
+main{padding-bottom:110px}
+#toast{bottom:92px}}
+@media print{.stats div{border-left-color:#999}}
 @media print{
+#app{padding:0}
 :root[data-theme]{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#ccc;--bad:#b3261e;--ok:#1b7f4b}
 header,nav,.noprint,#toast{display:none!important}
 .printonly{display:block}
 body{background:#fff}main{max-width:none;padding:0}.card{break-inside:avoid}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
+<div id="hello" hidden><div><h2>Who's working?</h2><p>Good food, good mood</p><div id="names"></div>
+<input id="hn" aria-label="Your first name" placeholder="Your first name" autocomplete="off" maxlength="30"><p id="herr" style="margin:8px 0 0"></p><button id="hgo">Start</button></div></div>
 <div id="login" hidden><div class="card"><h2>Sign in</h2>
 <label for="em">Email</label><input id="em" type="email" autocomplete="username">
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
-<label for="nm">Your first name (saved with every change)</label><input id="nm" autocomplete="given-name">
 <p id="lm" class="low"></p><button class="b" id="go" style="width:100%">Sign in</button></div></div>
 <div id="app" hidden>
-<header><a class="g" id="back" href="index.html">&larr; Back to counter</a><h1 id="biz">Shop admin</h1><button class="g" id="tg">Light / dark</button></header>
-<nav id="tabs"></nav><main id="view"></main></div>
+<div hidden><h1 id="biz"></h1><button id="me"></button><button id="tg"></button></div>
+<div id="off" role="status" hidden>No connection. Changes are not saved to the database yet, so keep this page open.</div><nav id="tabs"></nav><main id="view"></main></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -70,34 +119,106 @@ const db=firebase.database(),$=id=>document.getElementById(id);
 const STARTER=[{"id":"chi0","cat":"Chips","grp":"Chips","size":"Small","name":"Small Chips","price":20},{"id":"chi1","cat":"Chips","grp":"Chips","size":"Medium","name":"Medium Chips","price":25},{"id":"chi2","cat":"Chips","grp":"Chips","size":"Large","name":"Large Chips","price":30},{"id":"chi3","cat":"Chips","name":"Loaded Fries","price":40},{"id":"sav0","cat":"Savoury","name":"Russian","price":15},{"id":"sav1","cat":"Savoury","name":"Russian & Chips","price":30},{"id":"sav3","cat":"Savoury","name":"Wings & Chips","price":55,"opts":[{"label":"Flavour","choices":[{"n":"Spicy"},{"n":"Barbecue"}]}]},{"id":"kot0","cat":"Kotas","name":"Skhokho","price":30},{"id":"kot1","cat":"Kotas","name":"Mshana","price":35},{"id":"kot2","cat":"Kotas","name":"Nazo","price":40},{"id":"kot3","cat":"Kotas","name":"Luwin","price":45},{"id":"kot4","cat":"Kotas","name":"Big G","price":50},{"id":"kot5","cat":"Kotas","name":"Mega G","price":65},{"id":"bur1","cat":"Burgers","name":"Bacon & Cheese Burger","price":45,"opts":[{"label":"How would you like it?","choices":[{"n":"Burger only","x":0},{"n":"With chips","x":15}]}]},{"id":"bur2","cat":"Burgers","name":"Jalapeño Burger","price":45,"opts":[{"label":"How would you like it?","choices":[{"n":"Burger only","x":0},{"n":"With chips","x":15}]}]},{"id":"sch0","cat":"Schnitzel","name":"Schnitzel & Chips","price":55,"opts":[{"label":"Sauce","choices":[{"n":"Mushroom sauce"},{"n":"Cheese sauce"}]},{"label":"Bacon bits","choices":[{"n":"No bacon bits","x":0},{"n":"Add bacon bits","x":0}]}]},{"id":"wra0","cat":"Wraps","name":"Chicken Strip Wrap","price":35,"opts":[{"label":"How would you like it?","choices":[{"n":"Wrap only","x":0},{"n":"With chips","x":15}]}]},{"id":"wra1","cat":"Wraps","name":"Bacon & Feta Wrap","price":45,"opts":[{"label":"How would you like it?","choices":[{"n":"Wrap only","x":0},{"n":"With chips","x":15}]}]},{"id":"sal0","cat":"Salads","name":"Regular Chicken Salad","price":45,"desc":"Grilled chicken, lettuce, tomato, cucumber, carrot, olives"},{"id":"sal1","cat":"Salads","name":"Large Chicken Salad","price":60,"desc":"Extra chicken, lettuce, tomato, cucumber, carrot, olives"},{"id":"sal2","cat":"Salads","name":"Loaded Chicken Salad","price":70,"desc":"Grilled chicken, avocado, feta, olives, fresh vegetables"},{"id":"sal3","cat":"Salads","name":"Greek Salad","price":45},{"id":"cro0","cat":"Croissants","name":"Cheese, Ham & Tomato","price":35},{"id":"cro1","cat":"Croissants","name":"Bacon, Feta & Avo","price":40},{"id":"cro2","cat":"Croissants","name":"Cheese & Egg","price":30},{"id":"toa0","cat":"Toasties","name":"Chicken Mayo","price":30,"opts":[{"label":"Bread","choices":[{"n":"Brown"},{"n":"White"}]}]},{"id":"toa1","cat":"Toasties","name":"Cheese & Tomato","price":25,"opts":[{"label":"Bread","choices":[{"n":"Brown"},{"n":"White"}]}]},{"id":"toa2","cat":"Toasties","name":"Cheesy Toastie","price":20,"opts":[{"label":"Bread","choices":[{"n":"Brown"},{"n":"White"}]}]},{"id":"toa3","cat":"Toasties","name":"Bacon & Cheese","price":30,"opts":[{"label":"Bread","choices":[{"n":"Brown"},{"n":"White"}]}]},{"id":"toa4","cat":"Toasties","name":"Vegan Toastie","price":30,"opts":[{"label":"Bread","choices":[{"n":"Brown"},{"n":"White"}]}]},{"id":"mag0","cat":"Magwinya","grp":"Magwinya (each)","name":"Magwinya (each)","price":2},{"id":"dri0","cat":"Drinks","grp":"Coke","size":"400ml","name":"Drink: Coke 400ml","price":10},{"id":"dri1","cat":"Drinks","grp":"Coke","size":"500ml","name":"Drink: Coke 500ml","price":15},{"id":"dri2","cat":"Drinks","grp":"Coke","size":"1 litre","name":"Drink: Coke 1L","price":20},{"id":"dri3","cat":"Drinks","grp":"Coke","size":"1.5 litre","name":"Drink: Coke 1.5L","price":25},{"id":"dri13","cat":"Drinks","grp":"Coke","size":"2.25 litre","name":"Drink: Coke 2.25L","price":30},{"id":"dri4","cat":"Drinks","grp":"Fanta Orange","size":"440ml","name":"Drink: Fanta Orange 440ml","price":15},{"id":"dri5","cat":"Drinks","grp":"Fanta Orange","size":"500ml","name":"Drink: Fanta Orange 500ml","price":15},{"id":"dri14","cat":"Drinks","name":"Drink: Cappy 500ml","price":15},{"id":"dri15","cat":"Drinks","name":"Drink: Predator","price":16},{"id":"dri16","cat":"Drinks","name":"Drink: Stoney 500ml","price":15},{"id":"dri17","cat":"Drinks","name":"Drink: Monster 500ml","price":20},{"id":"dri12","cat":"Drinks","grp":"Water","name":"Drink: Water","price":10},{"id":"hot1","cat":"Hot Drinks","grp":"Espresso","size":"Single","name":"Coffee: Espresso Single","price":15},{"id":"hot2","cat":"Hot Drinks","grp":"Espresso","size":"Double","name":"Coffee: Espresso Double","price":20},{"id":"hot3","cat":"Hot Drinks","grp":"Americano","size":"Small","name":"Coffee: Americano Small","price":22},{"id":"hot4","cat":"Hot Drinks","grp":"Americano","size":"Medium","name":"Coffee: Americano Medium","price":28},{"id":"hot5","cat":"Hot Drinks","grp":"Americano","size":"Large","name":"Coffee: Americano Large","price":32},{"id":"hot6","cat":"Hot Drinks","grp":"Cappuccino","size":"Small","name":"Coffee: Cappuccino Small","price":25},{"id":"hot7","cat":"Hot Drinks","grp":"Cappuccino","size":"Medium","name":"Coffee: Cappuccino Medium","price":32},{"id":"hot8","cat":"Hot Drinks","grp":"Cappuccino","size":"Large","name":"Coffee: Cappuccino Large","price":40},{"id":"hot9","cat":"Hot Drinks","grp":"Latte","size":"Medium","name":"Coffee: Latte Medium","price":32},{"id":"hot10","cat":"Hot Drinks","grp":"Latte","size":"Large","name":"Coffee: Latte Large","price":40},{"id":"hot11","cat":"Hot Drinks","grp":"Flavoured Latte","size":"Medium","name":"Coffee: Flavoured Latte Medium","price":35,"opts":[{"label":"Flavour","choices":[{"n":"Vanilla"},{"n":"Caramel"}]}]},{"id":"hot12","cat":"Hot Drinks","grp":"Flavoured Latte","size":"Large","name":"Coffee: Flavoured Latte Large","price":42,"opts":[{"label":"Flavour","choices":[{"n":"Vanilla"},{"n":"Caramel"}]}]},{"id":"hot13","cat":"Hot Drinks","grp":"Dirty Chai","size":"Medium","name":"Coffee: Dirty Chai Medium","price":40},{"id":"hot14","cat":"Hot Drinks","grp":"Dirty Chai","size":"Large","name":"Coffee: Dirty Chai Large","price":45},{"id":"hot15","cat":"Hot Drinks","name":"Coffee: Flat White","price":30},{"id":"hot16","cat":"Hot Drinks","name":"Coffee: Cortado","price":30},{"id":"hot17","cat":"Hot Drinks","name":"Coffee: Macchiato","price":30},{"id":"ice1","cat":"Iced Coffee","grp":"Americano","size":"Medium","name":"Iced Coffee: Americano Medium","price":28},{"id":"ice2","cat":"Iced Coffee","grp":"Americano","size":"Large","name":"Iced Coffee: Americano Large","price":32},{"id":"ice3","cat":"Iced Coffee","grp":"Latte","size":"Medium","name":"Iced Coffee: Latte Medium","price":32},{"id":"ice4","cat":"Iced Coffee","grp":"Latte","size":"Large","name":"Iced Coffee: Latte Large","price":40},{"id":"ice5","cat":"Iced Coffee","grp":"Flavoured Latte","size":"Medium","name":"Iced Coffee: Flavoured Latte Medium","price":35,"opts":[{"label":"Flavour","choices":[{"n":"Vanilla"},{"n":"Caramel"}]}]},{"id":"ice6","cat":"Iced Coffee","grp":"Flavoured Latte","size":"Large","name":"Iced Coffee: Flavoured Latte Large","price":42,"opts":[{"label":"Flavour","choices":[{"n":"Vanilla"},{"n":"Caramel"}]}]},{"id":"smo0","cat":"Smoothies","grp":"Strawberry smoothie","size":"350ml","name":"Smoothie: Strawberry smoothie 350ml","price":45},{"id":"smo1","cat":"Smoothies","grp":"Strawberry smoothie","size":"500ml","name":"Smoothie: Strawberry smoothie 500ml","price":55},{"id":"smo2","cat":"Smoothies","grp":"Peanut butter & banana","size":"350ml","name":"Smoothie: Peanut butter & banana 350ml","price":50},{"id":"smo3","cat":"Smoothies","grp":"Peanut butter & banana","size":"500ml","name":"Smoothie: Peanut butter & banana 500ml","price":60},{"id":"smo4","cat":"Smoothies","grp":"Blueberry smoothie","size":"350ml","name":"Smoothie: Blueberry smoothie 350ml","price":55},{"id":"smo5","cat":"Smoothies","grp":"Blueberry smoothie","size":"500ml","name":"Smoothie: Blueberry smoothie 500ml","price":65},{"id":"smo6","cat":"Smoothies","grp":"Strawberry & banana","size":"350ml","name":"Smoothie: Strawberry & banana 350ml","price":45},{"id":"smo7","cat":"Smoothies","grp":"Strawberry & banana","size":"500ml","name":"Smoothie: Strawberry & banana 500ml","price":55},{"id":"smo8","cat":"Smoothies","grp":"Mixed berry smoothie","size":"350ml","name":"Smoothie: Mixed berry smoothie 350ml","price":55},{"id":"smo9","cat":"Smoothies","grp":"Mixed berry smoothie","size":"500ml","name":"Smoothie: Mixed berry smoothie 500ml","price":65},{"id":"smo10","cat":"Smoothies","grp":"Mango & apple smoothie","size":"350ml","name":"Smoothie: Mango & apple smoothie 350ml","price":45},{"id":"smo11","cat":"Smoothies","grp":"Mango & apple smoothie","size":"500ml","name":"Smoothie: Mango & apple smoothie 500ml","price":55},{"id":"smo12","cat":"Smoothies","grp":"Coconut butter smoothie","size":"350ml","name":"Smoothie: Coconut butter smoothie 350ml","price":50},{"id":"smo13","cat":"Smoothies","grp":"Coconut butter smoothie","size":"500ml","name":"Smoothie: Coconut butter smoothie 500ml","price":55},{"id":"mil0","cat":"Milkshakes","grp":"Blueberry","size":"350ml","name":"Milkshake: Blueberry 350ml","price":40},{"id":"mil1","cat":"Milkshakes","grp":"Blueberry","size":"500ml","name":"Milkshake: Blueberry 500ml","price":50},{"id":"mil2","cat":"Milkshakes","grp":"Strawberry","size":"350ml","name":"Milkshake: Strawberry 350ml","price":40},{"id":"mil3","cat":"Milkshakes","grp":"Strawberry","size":"500ml","name":"Milkshake: Strawberry 500ml","price":50},{"id":"mil4","cat":"Milkshakes","grp":"Lime","size":"350ml","name":"Milkshake: Lime 350ml","price":40},{"id":"mil5","cat":"Milkshakes","grp":"Lime","size":"500ml","name":"Milkshake: Lime 500ml","price":50},{"id":"mil6","cat":"Milkshakes","grp":"Chocolate","size":"350ml","name":"Milkshake: Chocolate 350ml","price":40},{"id":"mil7","cat":"Milkshakes","grp":"Chocolate","size":"500ml","name":"Milkshake: Chocolate 500ml","price":50},{"id":"mil8","cat":"Milkshakes","grp":"Bubblegum","size":"350ml","name":"Milkshake: Bubblegum 350ml","price":40},{"id":"mil9","cat":"Milkshakes","grp":"Bubblegum","size":"500ml","name":"Milkshake: Bubblegum 500ml","price":50},{"id":"coo0","cat":"Coolers","grp":"Lemonade & mint","size":"350ml","name":"Cooler: Lemonade & mint 350ml","price":35},{"id":"coo1","cat":"Coolers","grp":"Lemonade & mint","size":"500ml","name":"Cooler: Lemonade & mint 500ml","price":45},{"id":"coo2","cat":"Coolers","grp":"Granadilla","size":"350ml","name":"Cooler: Granadilla 350ml","price":35},{"id":"coo3","cat":"Coolers","grp":"Granadilla","size":"500ml","name":"Cooler: Granadilla 500ml","price":45},{"id":"coo4","cat":"Coolers","grp":"Raspberry","size":"350ml","name":"Cooler: Raspberry 350ml","price":35},{"id":"coo5","cat":"Coolers","grp":"Raspberry","size":"500ml","name":"Cooler: Raspberry 500ml","price":45},{"id":"coo6","cat":"Coolers","grp":"Strawberry","size":"350ml","name":"Cooler: Strawberry 350ml","price":35},{"id":"coo7","cat":"Coolers","grp":"Strawberry","size":"500ml","name":"Cooler: Strawberry 500ml","price":45},{"id":"coo8","cat":"Coolers","grp":"Passion fruit","size":"350ml","name":"Cooler: Passion fruit 350ml","price":35},{"id":"coo9","cat":"Coolers","grp":"Passion fruit","size":"500ml","name":"Cooler: Passion fruit 500ml","price":45}];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R=n=>{const v=Math.round((n||0)*100)/100,[i,d]=Math.abs(v).toFixed(2).split(".");return (v<0?"-":"")+"R"+i.replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0")+"."+d};
-const TABS={menu:"Menu",stock:"Stock",report:"Report",act:"Activity",set:"Settings"};
-let S={menu:{},stock:{},purch:{},daily:{},act:{},sold:{},set:{},give:{}},tab="menu",editing=null,draft=null,month=new Date().toISOString().slice(0,7),who_f="";
+const ICONS={home:"M3 11l9-8 9 8M5 10v10h14V10",menu:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",stock:"M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",report:"M4 20V10M10 20V4M16 20v-7M22 20H2",act:"M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",set:"M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M16 4v4M8 10v4M18 16v4"};
+const TABS={home:"Home",menu:"Menu",stock:"Stock",report:"Reports",act:"Activity",set:"Settings"};
+let S={menu:{},stock:{},purch:{},daily:{},act:{},sold:{},set:{},give:{}},tab="home",q="",editing=null,draft=null,month=new Date().toISOString().slice(0,7),who_f="";
 // pop-up message after an action
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className="show"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className=""},3500)}
 // theme
-const th=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+const th=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 document.documentElement.dataset.theme=th;
 $("tg").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("theme",t)};
 // who + activity log
 const who=()=>localStorage.getItem("who")||"Unknown";
 const log=what=>db.ref("activity").push({who:who(),what,ts:firebase.database.ServerValue.TIMESTAMP});
+// name first
+const names=()=>{try{return JSON.parse(localStorage.getItem("names"))||[]}catch(e){return []}};
+function askName(){$("names").innerHTML=names().map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("");$("hn").value="";$("herr").textContent="";$("hello").hidden=false;$("app").inert=$("login").inert=true}
+function start(n){n=(n||"").trim();if(!n){$("herr").textContent="Type your first name to carry on.";return}
+  localStorage.setItem("who",n);localStorage.setItem("names",JSON.stringify([n,...names().filter(x=>x.toLowerCase()!==n.toLowerCase())].slice(0,6)));
+  sessionStorage.setItem("seen",Date.now());$("hello").hidden=true;$("app").inert=$("login").inert=false;$("me").textContent=n;if(!$("app").hidden){tab="home";q="";draw()}}
+$("hgo").onclick=()=>start($("hn").value);
+$("hn").onkeydown=e=>{if(e.key==="Enter")start($("hn").value)};
+$("names").onclick=e=>{const b=e.target.closest("[data-n]");if(b)start(b.dataset.n)};
+$("me").onclick=askName;
+// ask again after 15 quiet minutes, so the next person is not logged under the last name
+const stale=()=>Date.now()-(+sessionStorage.getItem("seen")||0)>9e5;
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,e=>{if(!$("hello").hidden)return;if(stale()){e.preventDefault();e.stopPropagation();askName()}else sessionStorage.setItem("seen",Date.now())},true));
+// a click that follows the tap which opened the name screen must not act
+document.addEventListener("click",e=>{if(!$("hello").hidden&&!e.target.closest("#hello")){e.preventDefault();e.stopPropagation()}},true);
 // login
-$("nm").value=localStorage.getItem("who")||"";
-$("go").onclick=()=>{const n=$("nm").value.trim();if(!n){$("lm").textContent="Please type your first name";return}localStorage.setItem("who",n);$("lm").textContent="";firebase.auth().signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{$("lm").textContent="Wrong email or password"})};
+$("go").onclick=()=>{$("lm").textContent="";firebase.auth().signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>{$("lm").textContent="Wrong email or password"})};
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+if(stale())askName();else $("me").textContent=who();
 firebase.auth().onAuthStateChanged(u=>{
   $("login").hidden=!!u;$("app").hidden=!u;if(!u)return;
   [["menu","menu"],["stock","stock"],["purch","purchases"],["daily","daily"],["sold","soldout"],["set","settings"],["give","giveaways"]].forEach(([k,p])=>db.ref(p).on("value",sn=>{S[k]=sn.val()||{};draw()}));
   db.ref("activity").limitToLast(100).on("value",sn=>{S.act=sn.val()||{};draw()});
 });
-function nav(){$("tabs").innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${TABS[k]}</button>`).join("")}
-$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;draw()}};
+let offT;db.ref(".info/connected").on("value",sn=>{clearTimeout(offT);if(sn.val())$("off").hidden=true;else offT=setTimeout(()=>{$("off").hidden=false},3000)});
+function nav(){$("tabs").innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>${TABS[k]}</button>`).join("")}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;q="";draw();const v=$("view");v.classList.remove("in");void v.offsetWidth;v.classList.add("in")}};
+const KEEP=/^(rb-|ri-|rp-|wq-|wr-|(sn|su|sl|sg|sq|sp|bulk|yn|bn|yn2)$)/;
+const isDirty=e=>e.tagName==="SELECT"?!e.options[e.selectedIndex].defaultSelected:e.value!==e.defaultValue;
+function clear(...ids){ids.forEach(i=>{const e=$(i);if(e)e.value=e.defaultValue})}
 function draw(){
-  if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest("#view")&&tab!=="report")return;
+  if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#view")&&tab!=="report")return;
   $("biz").textContent=S.set.business||"Shop admin";nav();
   const nameCard=localStorage.getItem("who")?"":`<div class="card noprint"><h2>What is your first name?</h2><p>It is saved with every change you make.</p><div class="row"><div><label for="yn2">First name</label><input id="yn2"></div><div style="flex:0 0 auto;min-width:0"><button class="b" id="namesave">Save</button></div></div></div>`;
-  $("view").innerHTML=nameCard+({menu:vMenu,stock:vStock,report:vReport,act:vAct,set:vSet})[tab]();
+  const kept=[...$("view").querySelectorAll("input,select,textarea")].filter(e=>KEEP.test(e.id)&&isDirty(e)).map(e=>[e.id,e.value]);
+  const open=[...$("view").querySelectorAll("details[data-k][open]")].map(e=>e.dataset.k);
+  $("view").innerHTML=nameCard+({home:vHome,menu:vMenu,stock:vStock,report:vReport,act:vAct,set:vSet})[tab]();
+  kept.forEach(([i,v])=>{if($(i))$(i).value=v});
+  $("view").querySelectorAll("details[data-k]").forEach(e=>{e.open=open.includes(e.dataset.k)});
+  $("view").querySelectorAll('[id^="rb-"]').forEach(e=>{if(e.value)e.dispatchEvent(new Event("input",{bubbles:true}))});
+  filter();
 }
+// ---------- HOME, SEARCH, SHARING ----------
+const dayKey=back=>new Date(Date.now()-back*864e5).toISOString().slice(0,10);
+const bars=list=>{const max=Math.max(1,...list.map(x=>x[1]));return `<div class="bars">${list.map(([l,v])=>`<i style="height:${v/max*100}%" title="${l}: ${R(v)}"></i>`).join("")}</div><div class="ax"><span>${list[0][0].slice(5)}</span><span>Highest day ${R(max>1?max:0)}</span><span>${list[list.length-1][0].slice(5)}</span></div>`};
+function vHome(){
+  const d=k=>S.daily[k]||{},t=d(dayKey(0)),y=d(dayKey(1)),week=[6,5,4,3,2,1,0].map(i=>[dayKey(i),d(dayKey(i)).sales||0]);
+  const low=stockList().filter(([k,x])=>(x.qty||0)<=(x.low||0)).length,out=Object.keys(S.sold).filter(k=>S.menu[k]&&S.menu[k].active!==false);
+  const tile=(to,l,v)=>`<button class="tile" data-go="${to}">${l}<b>${v}</b></button>`;
+  const h=new Date().getHours(),steps=[],items=Object.values(S.menu).filter(x=>x&&x.active!==false);
+  const step=(n,text,to,btn)=>{if(n)steps.push(`<div class="item"><div class="n"><b>${n}</b> ${text}</div><button class="g" data-go="${to}">${btn}</button></div>`)};
+  step(low,"stock items are running low","stock","See list");
+  step(out.length,"dishes are marked sold out","menu","Check menu");
+  step(items.filter(x=>!x.uses).length,"dishes don't count down stock","menu","Link stock");
+  step(stockList().filter(([k,x])=>!x.cost).length,"stock items have no cost yet","stock","Add prices");
+  return `<p><a class="g" href="index.html">&larr; Back to counter</a></p><h2 style="font:600 26px Georgia,serif;margin:14px 0 0">Good ${h<12?"morning":h<17?"afternoon":"evening"}, ${esc(who())}</h2><div class="card"><h2>What needs doing</h2>${steps.join("")||"<p>All caught up.</p>"}</div><div class="card"><h2>Today</h2><div class="stats"><div><span>Sales</span><div class="big">${R(t.sales)}</div></div><div><span>Orders</span><div class="big">${t.orders||0}</div></div><div><span>Average order</span><div class="big">${R(t.orders?(t.sales||0)/t.orders:0)}</div></div><div><span>Yesterday</span><div class="big">${R(y.sales)}</div></div></div></div>
+  <div class="card"><h2>Last 7 days: ${R(week.reduce((a,x)=>a+x[1],0))}</h2>${bars(week)}</div>
+  <div class="stats">${tile("menu","Sold out",out.length)}${tile("report","Reports","Open")}${tile("act","Recent changes",Object.keys(S.act).length)}</div>
+  ${out.length?`<div class="card"><h2>Sold out now</h2><p>${out.map(k=>esc(S.menu[k].name)).join(", ")}</p></div>`:""}`;
+}
+const searchBox=l=>`<div class="card"><label for="q">${l}</label><input id="q" type="search" value="${esc(q)}"></div>`;
+function filter(){const n=q.trim().toLowerCase();document.querySelectorAll("#view [data-list] .item").forEach(e=>{e.style.display=e.querySelector(".n b").textContent.toLowerCase().includes(n)?"":"none"})}
+const buyText=()=>"Shopping list "+dayKey(0)+"\n"+stockList().filter(([k,x])=>(x.qty||0)<=(x.low||0)).map(([k,x])=>"- "+x.name+": "+Math.max(1,Math.ceil((x.low||0)*2-(x.qty||0)))+" "+(x.unit||"")).join("\n");
+function csv(name,rows){
+  const cell=v=>{let x=String(v==null?"":v);if(typeof v==="string"&&/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function margin(d){
+  const u=Object.entries(d.uses||{});if(!u.length||!d.price||u.some(([k])=>!(S.stock[k]&&S.stock[k].cost)))return "";
+  const c=r2(u.reduce((t,[k,n])=>t+n*S.stock[k].cost,0));return ` · stock cost ${R(c)}, leaves ${R(d.price-c)} (${Math.round((d.price-c)/d.price*100)}%)`;
+}
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;filter()}});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("#view button,#view a");if(!b)return;
+  try{
+  if(b.dataset.go){tab=b.dataset.go;q="";draw()}
+  if(b.id==="copylist"){await navigator.clipboard.writeText(buyText());toast("Shopping list copied")}
+  if(b.id==="stockcsv")csv("stock-"+dayKey(0)+".csv",[["Name","Group","Count","Unit","Warn at","Last cost each"],...stockList().map(([k,x])=>[x.name,x.grp||"",x.qty||0,x.unit||"",x.low||0,x.cost||""])]);
+  if(b.id==="bulkadd"){
+    const have=new Set(stockList().map(([k,x])=>x.name.toLowerCase())),up={};let n=0,skip=0;
+    $("bulk").value.split("\n").forEach(line=>{const[name,unit,qty,low,grp]=line.split(",").map(x=>x.trim());if(!name)return;
+      if(have.has(name.toLowerCase())){skip++;return}have.add(name.toLowerCase());
+      up[db.ref("stock").push().key]={name,unit:unit||"pcs",qty:Math.max(0,parseFloat(qty)||0),low:low&&!isNaN(low)?+low:10,grp:grp||null};n++});
+    if(!n){toast(skip?"Those items are already in stock.":"Type at least one line.",true);return}
+    await db.ref("stock").update(up);log("added "+n+" stock items in bulk");toast("Added "+n+(skip?", skipped "+skip+" already there":""));$("bulk").value="";
+  }
+  }catch(err){toast("That did not work: "+err.message,true)}
+});
 // ---------- GIVE AWAY OR WASTE A DISH ----------
 let gv={dish:"",n:"1",why:"Staff meal"},lastGive=null,inl=null;
 const inlineForm=(id,s)=>inl.t==="grp"
@@ -123,7 +244,7 @@ const stockOpts=sel=>`<option value="">Not tracked</option>`+stockList().sort((a
 function lowBanner(){
   const low=stockList().filter(([k,s])=>(s.qty||0)<=(s.low||0)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
   if(!low.length)return "";
-  return `<div class="card warnbox"><h2>Running low: time to buy</h2>`+low.map(([k,s])=>`<div class="item"><div class="n"><b>${esc(s.name)}</b></div><div class="low">${Math.round((s.qty||0)*100)/100} ${esc(s.unit||"")} left</div></div>`).join("")+`</div>`;
+  return `<div class="card warnbox"><h2>Running low: time to buy</h2>`+low.map(([k,s])=>`<div class="item"><div class="n"><b>${esc(s.name)}</b></div><div class="low">${Math.round((s.qty||0)*100)/100} ${esc(s.unit||"")} left</div></div>`).join("")+`<p><a class="g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(buyText())}">Send shopping list on WhatsApp</a> <button class="g" id="copylist">Copy list</button></p><small>The list suggests enough to reach double each warning level.</small></div>`;
 }
 // ---------- MENU ----------
 function initDraft(){
@@ -138,7 +259,7 @@ function vMenu(){
   const useRows=draft.uses.map((u,i)=>`<div class="row"><div><label for="us${i}">Stock item</label><select id="us${i}" class="us" data-i="${i}">${stockOpts(u.s)}</select></div>
     <div><label for="uq${i}">Used per sale</label><input id="uq${i}" class="uq" data-i="${i}" type="number" min="0" step="0.1" value="${esc(u.q)}"></div>
     <div style="flex:0 0 auto;min-width:0"><button class="g" data-a="rmuse" data-i="${i}">Remove</button></div></div>`).join("");
-  let h=lowBanner()+`<div class="card"><h2>${editing?"Edit item":"Add an item"}</h2><div class="row">
+  let h=`${editing?'<div class="card"><h2>Edit item</h2>':'<details class="card" data-k="madd"><summary>+ Add an item</summary>'}<div class="row">
   <div><label for="mn">Name</label><input id="mn" value="${esc(draft.name)}"></div>
   <div><label for="mp">Price (R)</label><input id="mp" type="number" min="0" step="0.5" value="${esc(draft.price)}"></div>
   <div><label for="mc">Section</label><input id="mc" list="cl" value="${esc(draft.cat)}"><datalist id="cl">${cats.map(c=>`<option>${esc(c)}`).join("")}</datalist></div></div>
@@ -146,37 +267,80 @@ function vMenu(){
   <div><label for="ms">Size (button on the tile, e.g. 400ml). Leave empty for a plain one-tap dish</label><input id="ms" value="${esc(draft.size)}"></div></div>
   <h3>Counts down these stock items</h3>${useRows}
   <p><button class="g" data-a="adduse">+ Add another stock item</button></p>
-  <p><button class="b" id="msave">${editing?"Save changes":"Add item"}</button> ${editing?`<button class="g" id="mcancel">Cancel</button>`:""}</p></div>`;
+  <p><button class="b" id="msave">${editing?"Save changes":"Add item"}</button> ${editing?`<button class="g" id="mcancel">Cancel</button>`:""}</p>${editing?"</div>":"</details>"}`;
   const newIds=STARTER.map(d=>d.id),notApplied=items.length&&newIds.some(i=>!S.menu[i]);
   if(notApplied)h+=`<div class="card warnbox"><h2>New Good Eats menu is ready</h2><p>This loads the new menu (kotas, wraps, salads, coffee, burger and schnitzel choices, new drinks). Dishes that stay keep their stock links and sold-out switches. Dishes that are gone (Fish &amp; Chips, Kota, Pink Sauce Burger, Sprite, old Fanta sizes) are archived, not deleted, so you can restore them.</p><button class="b" id="mnew">Load the new menu</button></div>`;
   if(!items.length)return h+`<div class="card"><h2>Your menu lives in the code right now</h2><p>Load it into the database once, then manage it here. The counter keeps working from its built-in list until you do.</p><button class="b" id="mimport">Load current menu (${STARTER.length} items)</button></div>`;
-  [...new Set(items.map(d=>d.cat))].forEach(c=>{h+=`<div class="card"><h2>${esc(c)}</h2>`+items.filter(d=>d.cat===c).map(d=>{
+  const loose=items.filter(d=>d.active!==false&&!d.uses);
+  h+=searchBox("Search the menu")+`<p><button class="${unlinked?"b":"g"}" data-a="unl">${unlinked?"Show all dishes":"Show not linked ("+loose.length+")"}</button></p>`;
+  const shown=unlinked?loose:items;
+  if(unlinked&&!loose.length)h+=`<div class="empty">Every dish is linked to stock.</div>`;
+  [...new Set(shown.map(d=>d.cat))].forEach(c=>{h+=`<div class="card" data-list><h2>${esc(c)}</h2>`+shown.filter(d=>d.cat===c).map(d=>{
     const names=d.uses?Object.keys(d.uses).map(k=>(S.stock[k]||{}).name||"stock").join(", "):"";
-    return `<div class="item ${d.active===false?"off":""}"><div class="n"><b>${esc(d.name)}</b> ${R(d.price)}<small>${d.active===false?"Archived":S.sold[d.id]?"Sold out":"On the menu"}${d.opts&&d.opts.length?" · choices: "+esc(d.opts.map(g=>g.label).join(", ")):""}${names?" · counts down "+esc(names):""}</small></div>
-  <button class="g" data-a="sold" data-id="${d.id}">${S.sold[d.id]?"Back in stock":"Sold out"}</button><button class="g" data-a="edit" data-id="${d.id}">Edit</button><button class="g" data-a="arch" data-id="${d.id}">${d.active===false?"Restore":"Archive"}</button></div>`}).join("")+`</div>`});
+    return `<div class="item ${d.active===false?"off":""}"><div class="n"><b>${esc(d.name)}</b> ${R(d.price)}<small>${d.active===false?"Archived":S.sold[d.id]?"Sold out":"On the menu"}${d.opts&&d.opts.length?" · choices: "+esc(d.opts.map(g=>g.label).join(", ")):""}${names?" · counts down "+esc(names):""}${margin(d)}</small></div>
+  <button class="g" data-a="sold" data-id="${d.id}">${S.sold[d.id]?"Back in stock":"Sold out"}</button><button class="g" data-a="edit" data-id="${d.id}">Edit</button><button class="g" data-a="arch" data-id="${d.id}">${d.active===false?"Restore":"Archive"}</button>${d.active!==false&&!d.uses?`<div class="rs"><button class="g" data-a="pick" data-id="${d.id}">Link stock</button> <button class="g" data-a="count" data-id="${d.id}">Count this item</button>${pick&&pick.id===d.id?`<div class="row"><div><label for="ps">Stock item</label><select id="ps">${stockOpts(pick.s)}</select></div><div><label for="pq">Used per sale</label><input id="pq" type="number" min="0" step="0.1" value="${esc(pick.q)}"></div><div><button class="b" data-a="picksave" data-id="${d.id}">Save link</button></div></div>`:""}</div>`:""}</div>`}).join("")+`</div>`});
   return h;
 }
+// ---------- LINKING ----------
+let linking=null,pick=null,unlinked=false;
+const liveDishes=()=>Object.entries(S.menu).filter(([k,d])=>d&&d.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+function linkPanel(id){
+  const all=liveDishes();
+  return `<div><p>Tick every dish that uses this, and how many each sale takes.</p>`+[...new Set(all.map(([k,d])=>d.cat))].map(c=>`<h3>${esc(c)}</h3>`+all.filter(([k,d])=>d.cat===c).map(([k,d])=>{const v=linking.v[k];return `<div class="lk"><label><input type="checkbox" data-lk="${k}"${v!=null?" checked":""}>${esc(d.name)}</label><input type="number" min="0" step="0.1" data-lq="${k}" aria-label="Used per sale of ${esc(d.name)}" value="${esc(v!=null?v:1)}"></div>`}).join("")).join("")+`<p><button class="b" data-a="linksave" data-id="${id}">Save links</button> <button class="g" data-a="linkcancel">Cancel</button></p></div>`;
+}
+document.addEventListener("input",e=>{
+  const t=e.target,d=t.dataset||{};
+  if(linking&&d.lk){linking.v[d.lk]=t.checked?document.querySelector(`[data-lq="${d.lk}"]`).value:null}
+  if(linking&&d.lq&&linking.v[d.lq]!=null)linking.v[d.lq]=t.value;
+  if(pick&&t.id==="ps")pick.s=t.value;
+  if(pick&&t.id==="pq")pick.q=t.value;
+});
+document.addEventListener("click",async e=>{
+  const t=e.target;if(!t.closest("#view"))return;const a=t.dataset.a,k=t.dataset.id;
+  try{
+  if(a==="who")$("me").click();
+  if(a==="theme")$("tg").click();
+  if(a==="unl"){unlinked=!unlinked;pick=null;draw()}
+  if(a==="pick"){pick={id:k,s:"",q:1};draw()}
+  if(a==="picksave"){const q=parseFloat(pick.q);if(!pick.s||!(q>0)){toast("Pick a stock item and a number above zero.",true);return}
+    const n=S.menu[k].name,item=S.stock[pick.s].name,s=pick.s;pick=null;await db.ref("menu/"+k+"/uses/"+s).set(q);log("linked "+n+" to "+item);toast(n+" now counts down "+item);draw()}
+  if(a==="count"){const d=S.menu[k],n=d.size&&!d.name.toLowerCase().includes(d.size.toLowerCase())?d.name+" "+d.size:d.name;
+    const found=stockList().find(([i,x])=>x.name.toLowerCase()===n.toLowerCase());let key=found&&found[0];
+    if(!key){const r=db.ref("stock").push();key=r.key;await r.set({name:n,unit:"pcs",qty:0,low:5})}
+    await db.ref("menu/"+k+"/uses/"+key).set(1);log("now counting "+n);toast(found?n+" linked to its stock item":n+" added. Set its count on the Stock tab.");draw()}
+  if(a==="link"){const v={};liveDishes().forEach(([m,d])=>{if(d.uses&&d.uses[k])v[m]=d.uses[k]});linking={k,v};draw()}
+  if(a==="linkcancel"){linking=null;draw()}
+  if(a==="linksave"){const up={};
+    for(const [m,d] of liveDishes()){const old=d.uses&&d.uses[k],v=linking.v[m]==null?null:parseFloat(linking.v[m]);
+      if(v!==null&&!(v>0)){toast("Type a number above zero for "+d.name+".",true);return}
+      if((old||null)!==v)up[m+"/uses/"+k]=v}
+    const name=S.stock[k].name,n=Object.keys(up).length;linking=null;
+    if(n){await db.ref("menu").update(up);log("changed which dishes use "+name);toast("Saved links for "+name)}draw()}
+  }catch(err){toast("That did not save. Check your connection and try again.",true)}
+});
 // ---------- STOCK ----------
 function vStock(){
   const rows=stockList().sort((a,b)=>a[1].name.localeCompare(b[1].name));
-  let h=lowBanner()+giveCard()+`<div class="card"><h2>Add a stock item</h2><div class="row"><div><label for="sn">Name</label><input id="sn" placeholder="Burger buns"></div>
+  let h=lowBanner()+giveCard()+`<details class="card" data-k="sadd"><summary>+ Add a stock item</summary><div class="row"><div><label for="sn">Name</label><input id="sn" placeholder="Burger buns"></div>
   <div><label for="su">Unit</label><input id="su" value="pcs"></div><div><label for="sl">Warn me at</label><input id="sl" type="number" min="0" value="10"></div>
   <div><label for="sg">Group</label><input id="sg" list="sgl" placeholder="Bread, Meat, Drinks"><datalist id="sgl">${stockGroups().map(g=>`<option>${esc(g)}`).join("")}</datalist></div></div>
   <div class="row"><div><label for="sq">Count now</label><input id="sq" type="number" min="0" value="0"></div>
   <div><label for="sp">Total paid for all of these (R)</label><input id="sp" type="number" min="0" step="0.01" placeholder="Optional"></div></div>
-  <p><button class="b" id="sadd">Add stock item</button></p></div><div class="card"><h2>Stock on hand</h2>`;
+  <p><button class="b" id="sadd">Add stock item</button></p></details><details class="card" data-k="bulk"><summary>Add many items at once</summary><label for="bulk">One per line: name, unit, count, warn at, group</label><textarea id="bulk" rows="5" placeholder="Burger buns, pcs, 48, 12, Bread"></textarea><p><button class="b" id="bulkadd">Add all</button></p></details>${searchBox("Search stock")}<div class="card" data-list><h2>Stock on hand</h2><p><button class="g" id="stockcsv">Download stock as spreadsheet</button></p>`;
   if(!rows.length)h+=`<div class="empty">No stock items yet. Add buns, patties, bags or cold drinks above.</div>`;
   const groups=[...new Set(rows.map(([id,s])=>s.grp||""))].sort((a,b)=>a===""?1:b===""?-1:a.localeCompare(b));
   const cardHtml=([id,s])=>{const low=(s.qty||0)<=(s.low||0);return `<div class="item"><div class="n"><b>${esc(s.name)}</b><small>${low?`<span class="low">Running low</span> · `:""}warns at ${s.low||0} ${esc(s.unit)}${s.cost?" · last cost "+R(s.cost)+" each":""}</small></div>
   <div class="big ${low?"low":""}">${Math.round((s.qty||0)*100)/100}</div>
-  <button class="g" data-a="fix" data-id="${id}">Fix count</button><button class="g" data-a="grp" data-id="${id}">Group</button><button class="r" data-a="sdel" data-id="${id}">Delete</button>
   ${inl&&inl.k===id?inlineForm(id,s):""}
-  <div class="rs"><b>Restock</b><div class="row">
+  <details class="rs" data-k="r-${id}"><summary>Restock</summary><div class="row">
     <div><label for="rb-${id}">How many boxes</label><input id="rb-${id}" data-pv="${id}" type="number" min="0" step="any" placeholder="0"></div>
     <div><label for="ri-${id}">How many in each box</label><input id="ri-${id}" data-pv="${id}" type="number" min="0" step="any" value="1"></div>
     <div><label for="rp-${id}">Price of one box (R)</label><input id="rp-${id}" data-pv="${id}" type="number" min="0" step="0.01" placeholder="Optional"></div></div>
-    <div class="pv" id="pv-${id}"></div><button class="b" data-a="restock" data-id="${id}">Restock</button></div>
-  <details class="rs"><summary>Take off stock (dropped, spoiled, given away)</summary><div class="row">
+    <div class="pv" id="pv-${id}"></div><button class="b" data-a="restock" data-id="${id}">Restock</button></details>
+  <details class="rs" data-k="m-${id}"><summary>More</summary>
+  <p><button class="g" data-a="link" data-id="${id}">Used in (${Object.values(S.menu).filter(d=>d&&d.active!==false&&d.uses&&d.uses[id]).length} dishes)</button> <button class="g" data-a="fix" data-id="${id}">Fix count</button> <button class="g" data-a="grp" data-id="${id}">Group</button> <button class="r" data-a="sdel" data-id="${id}">Delete</button></p>
+  ${linking&&linking.k===id?linkPanel(id):""}
+  <b>Take off stock (dropped, spoiled, given away)</b><div class="row">
     <div><label for="wq-${id}">How many</label><input id="wq-${id}" type="number" min="0" step="any" placeholder="0"></div>
     <div><label for="wr-${id}">Reason</label><select id="wr-${id}"><option>Dropped or spoiled</option><option>Given away</option><option>Other</option></select></div>
     <div style="flex:0 0 auto;min-width:0"><button class="g" data-a="waste" data-id="${id}">Take off</button></div></div></details></div>`};
@@ -211,6 +375,16 @@ function vReport(){
   const spent=pur.reduce((s,p)=>s+(p.cost||0),0),left=Object.values(S.stock).reduce((s,x)=>s+(x.qty||0)*(x.cost||0),0);
   const gl=Object.values(S.give).filter(g=>g&&g.ts&&inTs(g.ts)),lost=r2(gl.reduce((t,g)=>t+(g.cost||0),0)),byWhy={};
   gl.forEach(g=>{const w=g.why||"Other";byWhy[w]=byWhy[w]||{c:0,n:0};byWhy[w].c+=g.cost||0;byWhy[w].n++});
+  const keys=[];Object.keys(S.daily).forEach(k=>{if(inD(k))keys.push(k)});keys.sort();
+  let prevIn;
+  if(rmode==="week"){const r=weekRange(week)||weekRange(isoWeekOf(utcDay(new Date()))),a=new Date(r[0]),b=new Date(r[1]);a.setUTCDate(a.getUTCDate()-7);b.setUTCDate(b.getUTCDate()-7);prevIn=k=>k>=dstr(a)&&k<=dstr(b)}
+  else{const [y,m]=month.split("-"),p=dstr(new Date(Date.UTC(+y,+m-2,1))).slice(0,7);prevIn=k=>k.startsWith(p)}
+  const prev=Object.entries(S.daily).filter(([k])=>prevIn(k)).reduce((t,[,d])=>t+(d.sales||0),0),per=rmode==="week"?"week":"month";
+  const trend=`<div class="card"><h2>Sales by day</h2>${keys.length?bars(keys.map(k=>[k,S.daily[k].sales||0])):`<div class="empty">No sales recorded ${noun}.</div>`}
+  <p>Average order: <b>${R(orders?sales/orders:0)}</b></p><p>${prev?`${cur?"So far this is":"This is"} <b>${Math.round(sales/prev*100)}%</b> of the previous ${per}'s total (${R(prev)}).`:`No sales recorded for the previous ${per}.`}</p>
+  ${S.set.vat?`<p>VAT included in sales at 15%: <b>${R(sales*15/115)}</b>. Excluding VAT: <b>${R(sales*100/115)}</b>.</p>`:""}
+  <p class="noprint"><button class="g" id="repcsv">Download as spreadsheet</button></p></div>`;
+  vReport.rows=[["Type","Date","Item","Qty or orders","Amount (R)","Who"],...keys.map(k=>["Sales",k,"",S.daily[k].orders||0,S.daily[k].sales||0,""]),...pur.map(p=>["Stock bought",new Date(p.ts).toISOString().slice(0,10),p.name,p.qty,p.cost||0,p.who]),...gl.map(g=>["Lost or given away",new Date(g.ts).toISOString().slice(0,10),g.dish,g.qty,g.cost||0,g.who])];
   return `<div class="card noprint"><div class="row"><div><label for="rm">Report type</label><select id="rm"><option value="month"${rmode==="month"?" selected":""}>Monthly report</option><option value="week"${rmode==="week"?" selected":""}>Weekly report</option></select></div><div style="flex:0 0 auto;min-width:0"><button class="b" id="pdf">Download PDF</button></div></div>${pick}</div>
   <div class="printonly"><h1 style="font-size:22px;margin:0 0 4px">${esc(S.set.business||"Shop")}: ${rmode==="week"?"weekly":"monthly"} report</h1><p style="margin:0 0 8px">${esc(label)} &middot; made on ${new Date().toLocaleDateString()} by ${esc(who())}</p></div>
   <div class="card"><h2>${esc(label)}</h2>
@@ -218,6 +392,7 @@ function vReport(){
   <div><span>Sales minus stock bought</span><div class="big ${sales-spent<0?"low":""}">${R(sales-spent)}</div></div><div><span>Profit after leftover stock (estimate)</span><div class="big ${sales-spent+left<0?"low":""}">${R(sales-spent+left)}</div></div><div><span>Stock lost or given away</span><div class="big ${lost>0?"low":""}">${R(lost)}</div></div><div><span>Orders</span><div class="big">${orders}</div></div></div>
   ${sales?`<p>Margin on sales: <b>${Math.round((sales-spent+left)/sales*100)}%</b> after leftover stock</p>`:""}
   <p style="color:var(--mute);font-size:14px">Sales minus stock bought can look like a loss in a ${rmode==="week"?"week":"month"} when you restock heavily. Stock still on the shelf is worth about <b>${R(left)}</b> at today's counts and last costs, so the second figure is a fairer picture of profit. ${cur?"":"For past periods it is only an estimate, because it uses today's shelf value."}</p></div>
+  ${trend}
   <div class="card"><h2>Stock lost or given away ${noun}</h2>${gl.length?Object.entries(byWhy).sort((a,b)=>b[1].c-a[1].c).map(([w,x])=>`<div class="item"><div class="n"><b>${esc(w)}</b><small>${x.n} time${x.n===1?"":"s"}</small></div><b>${R(x.c)}</b></div>`).join("")+`<div class="item"><div class="n"><b>Total</b></div><b>${R(lost)}</b></div>`:`<div class="empty">Nothing given away or wasted ${noun}.</div>`}</div>
   <div class="card"><h2>Stock bought ${noun}</h2>${pur.length?pur.map(p=>`<div class="item"><div class="n"><b>${esc(p.name)}</b> × ${p.qty}<small>${new Date(p.ts).toLocaleDateString()} · ${esc(p.who)}</small></div><b>${R(p.cost)}</b></div>`).join(""):`<div class="empty">Nothing bought ${noun}. Use Restock on the Stock tab.</div>`}</div>`;
 }
@@ -231,8 +406,8 @@ function vAct(){
 }
 // ---------- SETTINGS ----------
 function vSet(){return `<div class="card"><h2>Settings</h2><label for="yn">Your name (saved with each change)</label><input id="yn" value="${esc(localStorage.getItem("who")||"")}">
-  <label for="bn">Business name</label><input id="bn" value="${esc(S.set.business||"")}"><p><button class="b" id="setsave">Save settings</button></p>
-  <p><button class="g" id="so">Sign out</button></p></div>
+  <label for="bn">Business name</label><input id="bn" value="${esc(S.set.business||"")}"><label><input id="vat" type="checkbox"${S.set.vat?" checked":""}>We are VAT registered (show VAT on reports)</label><p><button class="b" id="setsave">Save settings</button></p>
+  <p><button class="g" data-a="who">Change person</button> <button class="g" data-a="theme">Light / dark</button> <button class="g" id="so">Sign out</button></p></div>
   <details class="card warnbox"><summary style="cursor:pointer;color:var(--bad);font-weight:700">Danger zone</summary>
   <h2 style="margin-top:12px">Reset stock and sales</h2><p>Clears stock counts, purchases, daily sales and give-away records, so you can start fresh. Your menu and the Activity list stay, and the reset itself is written to Activity. Dishes are unlinked from stock. This cannot be undone.</p>
   <label for="rt">Type RESET to unlock the button</label><input id="rt" autocomplete="off" style="max-width:200px">
@@ -299,6 +474,7 @@ document.addEventListener("click",async e=>{
   if(a==="restock"){
     const boxes=num("rb-"+k),per=num("ri-"+k)||1,price=num("rp-"+k),q=r2(boxes*per),cost=r2(boxes*price),s=S.stock[k];
     if(boxes<=0){toast("Enter how many boxes you bought.",true);return}
+    clear("rb-"+k,"rp-"+k,"ri-"+k);
     await db.ref("stock/"+k+"/qty").transaction(n=>(n||0)+q);
     if(price>0)await db.ref("stock/"+k+"/cost").set(r2(price/per));
     await db.ref("purchases").push({itemId:k,name:s.name,qty:q,cost:cost,who:who(),ts:firebase.database.ServerValue.TIMESTAMP});
@@ -306,18 +482,18 @@ document.addEventListener("click",async e=>{
   if(a==="waste"){
     const q=num("wq-"+k),why=$("wr-"+k).value,s=S.stock[k];
     if(q<=0){toast("Enter how many to take off.",true);return}
+    clear("wq-"+k);
     const cost=r2(Math.min(q,s.qty||0)*(s.cost||0));
     await db.ref("stock/"+k+"/qty").transaction(n=>Math.max(0,(n||0)-q));
     await db.ref("giveaways").push({dish:s.name,qty:q,why,cost,who:who(),ts:firebase.database.ServerValue.TIMESTAMP});
     log("took off "+q+" "+s.name+" ("+why+")"+(cost?", cost "+R(cost):""));toast("Took off "+q+" "+s.name+" ("+why+")")}
-  if(a==="fix"){const v=prompt("Count right now for "+S.stock[k].name+"?",S.stock[k].qty);if(v===null||isNaN(parseFloat(v)))return;
-    await db.ref("stock/"+k+"/qty").set(parseFloat(v));log("fixed count of "+S.stock[k].name+" from "+S.stock[k].qty+" to "+parseFloat(v));toast("Count for "+S.stock[k].name+" is now "+parseFloat(v))}
   if(a==="sdel"){
     const s=S.stock[k],linked=Object.values(S.menu).filter(d=>d&&d.uses&&d.uses[k]).map(d=>d.name);
     if(linked.length){alert("You can't delete "+s.name+" yet. These dishes still count it down:\n\n"+linked.join("\n")+"\n\nGo to the Menu tab, edit each dish and remove "+s.name+" from its stock items. Then delete it here.");return}
     if(!confirm("Delete "+s.name+" from stock? This cannot be undone."))return;
     await db.ref("stock/"+k).remove();log("deleted stock item "+s.name);toast("Deleted "+s.name)}
   if(id==="pdf"){printReport()}
+  if(id==="repcsv")csv("report-"+(rmode==="week"?week:month)+".csv",vReport.rows);
   if(a==="wprev"||a==="wnext"){const r=weekRange(week);r[0].setUTCDate(r[0].getUTCDate()+(a==="wnext"?7:-7));week=isoWeekOf(r[0]);draw()}
   if(a==="wnow"){week=isoWeekOf(utcDay(new Date()));draw()}
   if(id==="actclear"){
@@ -327,7 +503,7 @@ document.addEventListener("click",async e=>{
     const up={};keys.forEach(x=>{up[x]=null});await db.ref("activity").update(up);
     await log("cleared "+keys.length+" activity lines older than ten days");toast("Cleared "+keys.length+" old line"+(keys.length===1?"":"s"))}
   if(id==="namesave"){const n=$("yn2").value.trim();if(!n){toast("Type your first name.",true);return}localStorage.setItem("who",n);toast("Saved");draw()}
-  if(id==="setsave"){localStorage.setItem("who",$("yn").value.trim()||"Unknown");await db.ref("settings/business").set($("bn").value.trim()||null);toast("Saved")}
+  if(id==="setsave"){localStorage.setItem("who",$("yn").value.trim()||"Unknown");await db.ref("settings/business").set($("bn").value.trim()||null);await db.ref("settings/vat").set($("vat").checked||null);toast("Saved")}
   if(id==="resetall"){
     if(($("rt").value||"").trim()!=="RESET"){toast("Type the word RESET first.",true);return}
     const up={stock:null,purchases:null,daily:null,giveaways:null};
